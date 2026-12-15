@@ -21,7 +21,7 @@ The simulation language and framework are not chosen. Do not pick them yourself.
 
 ## Knowledge base
 
-Shared findings live in https://github.com/ai-verification-observatory/knowledge-base. Read `index.md` and the relevant track before starting.
+Shared findings live in https://github.com/OpenLabAIVerification/knowledge-base. Read `index.md` and the relevant track before starting.
 
 ## Layout
 
