@@ -6,7 +6,7 @@
 
 [![Status: paper](https://img.shields.io/badge/status-paper-lightgrey)](#status)
 [![Licence: CC BY 4.0 + Apache-2.0](https://img.shields.io/badge/licence-CC%20BY%204.0%20%2B%20Apache--2.0-D22128)](#repository)
-[![AI Verification Observatory](https://img.shields.io/badge/org-AI%20Verification%20Observatory-0a3d62)](https://github.com/ai-verification-observatory)
+[![AI Verification Observatory](https://img.shields.io/badge/org-AI%20Verification%20Observatory-0a3d62)](https://github.com/OpenLabAIVerification)
 
 </div>
 
@@ -71,4 +71,4 @@ Planned, not started. The first idea is agentic simulations: agents play an evad
 
 ## Repository
 
-Part of the [AI Verification Observatory](https://github.com/ai-verification-observatory). Maintained by Andrew Dickson ([@vagabondmage](https://github.com/vagabondmage)) with Abdel ([@AbdelStark](https://github.com/AbdelStark)). Text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt); code, when it comes, under [Apache-2.0](LICENSE). Coding agents read [AGENTS.md](AGENTS.md) first.
+Part of the [AI Verification Observatory](https://github.com/OpenLabAIVerification). Maintained by Andrew Dickson ([@vagabondmage](https://github.com/vagabondmage)) with Abdel ([@AbdelStark](https://github.com/AbdelStark)). Text is licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt); code, when it comes, under [Apache-2.0](LICENSE). Coding agents read [AGENTS.md](AGENTS.md) first.
