@@ -1,0 +1,20 @@
+{
+  "name": "open-co-audit",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "packageManager": "pnpm@12.25.1",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "pnpm --filter @open-co-audit/simulator dev",
+    "build": "pnpm --filter @open-co-audit/simulator build",
+    "check": "tsc -p tsconfig.json",
+    "test": "node --test 'packages/*/src/**/*.test.ts'",
+    "balance": "node packages/engine/src/balance.ts",
+    "verify-log": "node packages/evidence/src/cli.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.1.2"
+  }
+}
