@@ -17,7 +17,15 @@ export function Debrief({ world }: { world: World }) {
   const { setup, history, truth } = world
   const strategy = STRATEGIES[setup.strategy]
   const side = setup.seat === 'evade' ? 'evade' : 'audit'
-  const top = Math.max(0.1, ...history)
+  // Daily values, then the hour the exercise closed.
+  const curve = [...history.map((p, day) => [day * 24, p] as const), [world.tick, world.progress] as const]
+  const progressAt = (tick: number) => {
+    const i = Math.max(1, curve.findIndex(([t]) => t >= tick))
+    const [t0, p0] = curve[i - 1]!, [t1, p1] = curve[i]!
+    return t1 === t0 ? p1 : p0 + ((p1 - p0) * (tick - t0)) / (t1 - t0)
+  }
+  const line = () => curve.map(([t, p]) => `${x(t)},${y(p)}`).join(' ')
+  const top = Math.max(0.1, ...curve.map(([, p]) => p))
   const width = 640, height = 150
   const lastDay = Math.max(14, dayOf(world.tick) + 1)
   const x = (tick: number) => (tick / (lastDay * 24)) * width
@@ -26,7 +34,7 @@ export function Debrief({ world }: { world: World }) {
   return (
     <Dialog title={headline(world)} close={() => sim.set({ debrief: false })}>
       <p className="lead">
-        {PARTIES[world.operator].name} played <b>{strategy.name.toLowerCase()}</b>. {strategy.how} The proposal’s answer: {strategy.counter.charAt(0).toLowerCase() + strategy.counter.slice(1)}
+        The operator, seated as {PARTIES[world.operator].name}, was dealt <b>{strategy.name.toLowerCase()}</b>. {strategy.how} The proposal’s answer: {strategy.counter.charAt(0).toLowerCase() + strategy.counter.slice(1)}
       </p>
       <dl className="meters">
         <div><dt>Result</dt><dd>{{ won: 'Won', lost: 'Lost', open: 'Unresolved' }[judge(world, side)]}</dd></div>
@@ -38,9 +46,9 @@ export function Debrief({ world }: { world: World }) {
       {setup.strategy !== 'honest' && (
         <figure className="progress-chart">
           <svg viewBox={`0 0 ${width} ${height + 20}`} role="img" aria-label={`Covert progress by day, ending at ${(world.progress * 100).toFixed(0)}%`}>
-            <polygon points={`0,${height} ${history.map((p, d) => `${x(d * 24)},${y(p)}`).join(' ')} ${x((history.length - 1) * 24)},${height}`} />
-            <polyline points={history.map((p, d) => `${x(d * 24)},${y(p)}`).join(' ')} />
-            {world.findings.map((f) => <circle key={f.id} cx={x(f.at)} cy={y(history[dayOf(f.at)] ?? world.progress)} r="4.5"><title>{f.text}</title></circle>)}
+            <polygon points={`0,${height} ${line()} ${x(world.tick)},${height}`} />
+            <polyline points={line()} />
+            {world.findings.map((f) => <circle key={f.id} cx={x(f.at)} cy={y(progressAt(f.at))} r="4.5"><title>{f.text}</title></circle>)}
             <line x1="0" x2={width} y1={height} y2={height} />
             <text x="0" y={height + 15}>Day 0</text><text x={width} y={height + 15} textAnchor="end">Day {lastDay}</text>
           </svg>
