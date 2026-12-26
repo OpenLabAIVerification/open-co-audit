@@ -30,12 +30,14 @@ Read in this order, and stop when you have what the task needs:
 | `pnpm install` | set up. Needs Node 24 or newer and pnpm |
 | `pnpm dev` | run the simulator locally |
 | `pnpm check` | type check everything |
-| `pnpm test` | run all tests, under a second |
+| `pnpm test` | run all TypeScript tests, in seconds |
+| `pnpm test:stack` | run the Rust tests. Needs Rust 1.85 or newer |
 | `pnpm build` | production build into `apps/simulator/dist` |
 | `pnpm balance 40` | scripted games per strategy, as a table |
-| `pnpm verify-log <file>` | check an exported evidence log |
+| `pnpm verify-log <file>` | check an exported evidence log, and its signatures with `--auditor`, `--operator` and `--head` |
+| `pnpm manifest sign\|check\|diff` | sign, check and compare [manifests](docs/STACK.md#manifest). Needs Rust 1.85 or newer |
 
-Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass. If you changed the interface, look at it, on a wide screen and at 390 px.
+Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass, and `pnpm test:stack` if you changed `stack/` or `packages/evidence`. If you changed the interface, look at it, on a wide screen and at 390 px.
 
 ## Layout
 
@@ -43,13 +45,15 @@ Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass. If you c
 |---|---|
 | `PAPER.md` | the proposal and its changelog |
 | `docs/` | PRD, simulator spec, stack spec, design |
-| `packages/evidence` | hash-chained evidence log. First piece of the real stack |
+| `packages/evidence` | hash-chained evidence log and signed heads. First piece of the real stack |
 | `packages/engine` | the deterministic model |
 | `apps/simulator` | the web app |
+| `stack/evidence` | the same checks in Rust, against the same `vectors.json` |
+| `stack/manifest` | what both parties approved: format, `sign`, `check`, `diff` |
 | `red-team/` | attack scenarios |
 | `.github/workflows/ci.yml` | checks, and deploy from `main` |
 
-`stack/` appears with the first stack issue, laid out as in `docs/STACK.md`.
+`docs/STACK.md` lays out the rest of `stack/`.
 
 ## Working on an issue
 

@@ -24,7 +24,7 @@ Open Co-Audit trades model weight privacy and some end-user inference privacy fo
 |---|---|
 | Proposal | Published, open for critique |
 | Simulator | Playable. Inspect, evade or observe across twelve real sites. Outcomes are **simulated** and rest on [stated assumptions](packages/engine/src/params.ts), none of them measured |
-| Stack | [Specified](docs/STACK.md). Only the [evidence log](packages/evidence) is built |
+| Stack | [Specified](docs/STACK.md). Only the [evidence log](packages/evidence), its signatures and the [manifest](stack/manifest) are built |
 | Red team | No human or agent result yet |
 
 Work is tracked in two epics: [the simulator](https://github.com/OpenLabAIVerification/open-co-audit/issues/2) and [the open stack](https://github.com/OpenLabAIVerification/open-co-audit/issues/3).
@@ -40,7 +40,7 @@ pnpm test           # engine and evidence log
 pnpm balance 40     # scripted games per strategy, as a table
 ```
 
-The simulator exports its evidence log. Check one with `pnpm verify-log <file>`.
+The simulator exports its evidence log. Check one with `pnpm verify-log <file>`. To check signatures too, see [signed heads](docs/STACK.md#signed-heads).
 
 ## Contents
 

@@ -5,4 +5,6 @@ __pycache__/
 .env
 node_modules/
 dist/
+target/
+*.key
 *.tsbuildinfo

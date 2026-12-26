@@ -1,0 +1,125 @@
+{
+  "about": "Conformance vectors for docs/STACK.md, sections Evidence record and Signed heads. packages/evidence and stack/evidence both test against this file. canonical: null means refused. files: what a reader must accept or refuse before it looks at a record. The keys are the published test keys 1 and 2 of RFC 8032, section 7.1: never sign real evidence with them.",
+  "keys": {
+    "auditor": {"secret":"9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60","public":"d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"},
+    "operator": {"secret":"4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb","public":"3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c"}
+  },
+  "refusedKeys": {
+    "identity": "0100000000000000000000000000000000000000000000000000000000000000",
+    "small order": "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+    "outside the prime-order subgroup": "9158312a9a8d6e3b34c891d6d61444f8b8211c5117ebad15bdb0bd68b07e0245",
+    "not on the curve": "0200000000000000000000000000000000000000000000000000000000000000",
+    "y not reduced": "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+    "uppercase": "D75A980182B10AB7D54BFED3C964073A0EE172F3DAA62325AF021A68F707511A",
+    "too short": "5a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+  },
+  "files": [
+    {"name":"same name in different objects","json":"{\"a\":{\"a\":[{\"a\":1},{\"a\":2}]},\"b\":\"a\"}","accepted":true},
+    {"name":"text that looks like a repeated name","json":"{\"a\":\"{\\\"a\\\":1\",\"b\":[\"a\",\"a\"]}","accepted":true},
+    {"name":"name given twice","json":"{\"a\":1,\"b\":{},\"a\":1}","accepted":false},
+    {"name":"name given twice, deeper and spelled differently","json":"[{\"b\":{\"a\":[{}],\"\\u0061\" :2}}]","accepted":false},
+    {"name":"lone surrogate in text","json":"{\"seed\":\"\\ud800\"}","accepted":false},
+    {"name":"lone surrogate in a name","json":"{\"\\udc00\":1}","accepted":false},
+    {"name":"127 levels","json":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]","accepted":true},
+    {"name":"128 levels","json":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]","accepted":false},
+    {"name":"not JSON","json":"{\"a\":1,}","accepted":false}
+  ],
+  "canonical": [
+    {"name":"keys sorted, nested values kept","json":"{\"b\":1,\"a\":[true,null,{\"d\":\"\",\"c\":-7}]}","canonical":"{\"a\":[true,null,{\"c\":-7,\"d\":\"\"}],\"b\":1}"},
+    {"name":"keys sort by UTF-16 code unit, not by code point","json":"{\"\\ufb33\":1,\"\\ud83d\\ude00\":2}","canonical":"{\"\ud83d\ude00\":2,\"\ufb33\":1}"},
+    {"name":"only the escapes RFC 8785 names","json":"\"\\u0000\\u0008\\t\\n\\u000b\\f\\r\\u001f\\\"\\\\\\/\\u007f\\u00e9\\u2028\"","canonical":"\"\\u0000\\b\\t\\n\\u000b\\f\\r\\u001f\\\"\\\\/\u007f\u00e9\u2028\""},
+    {"name":"integers in any spelling","json":"[1.0,-0,1e2,9007199254740991,-9007199254740991]","canonical":"[1,0,100,9007199254740991,-9007199254740991]"},
+    {"name":"fraction","json":"{\"a\":0.1}","canonical":null},
+    {"name":"integer too large to be exact","json":"9007199254740992","canonical":null},
+    {"name":"lone surrogate in text","json":"\"\\ud800\"","canonical":null},
+    {"name":"lone surrogate in a key","json":"{\"\\udc00\":1}","canonical":null},
+    {"name":"100 levels","json":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]","canonical":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"},
+    {"name":"101 levels","json":"[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]","canonical":null}
+  ],
+  "logs": {
+    "honest": [
+      {"v":1,"seq":0,"at":0,"body":{"kind":"open","party":"a"},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c"},
+      {"v":1,"seq":1,"at":5,"body":{"kind":"check","rack":"H1-A-01","clean":true},"prev":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c","hash":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70"},
+      {"v":1,"seq":2,"at":9,"body":{"kind":"finding","rack":"H1-A-02"},"prev":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70","hash":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea"},
+      {"v":1,"seq":3,"at":12,"body":{"kind":"wipe","rack":"H1-A-02"},"prev":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","hash":"91cd4373b7982ed8cecd7919561371e3ea901f3c008e06a7ef392f0ac8751f36"}
+    ],
+    "rebuilt": [
+      {"v":1,"seq":0,"at":0,"body":{"kind":"open","party":"a"},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c"},
+      {"v":1,"seq":1,"at":5,"body":{"kind":"check","rack":"H1-A-01","clean":true},"prev":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c","hash":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70"},
+      {"v":1,"seq":2,"at":9,"body":{"kind":"check","rack":"H1-A-02","clean":true},"prev":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70","hash":"079962255758a0ffbe5b68259090078be2d6d75d2dd4c94c52b0f96ecff85f6f"},
+      {"v":1,"seq":3,"at":12,"body":{"kind":"wipe","rack":"H1-A-02"},"prev":"079962255758a0ffbe5b68259090078be2d6d75d2dd4c94c52b0f96ecff85f6f","hash":"33aad1ac1e720287eab24760172a978ab30e0f593c43b38ec383290e3c819543"}
+    ],
+    "edited": [
+      {"v":1,"seq":0,"at":0,"body":{"kind":"open","party":"a"},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c"},
+      {"v":1,"seq":1,"at":5,"body":{"kind":"check","rack":"H1-A-01","clean":true},"prev":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c","hash":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70"},
+      {"v":1,"seq":2,"at":9,"body":{"kind":"check","rack":"H1-A-02","clean":true},"prev":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70","hash":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea"},
+      {"v":1,"seq":3,"at":12,"body":{"kind":"wipe","rack":"H1-A-02"},"prev":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","hash":"91cd4373b7982ed8cecd7919561371e3ea901f3c008e06a7ef392f0ac8751f36"}
+    ],
+    "extra field": [
+      {"v":1,"seq":0,"at":0,"body":{"kind":"open","party":"a"},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c","note":"not hashed"}
+    ],
+    "time as text": [
+      {"v":1,"seq":0,"at":"0","body":{"kind":"open","party":"a"},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"3c8789fd4268839626d4b3e7811d072b51a30fb4884f417043d46d56cbf62e9b"}
+    ],
+    "body is null": [
+      {"v":1,"seq":0,"at":0,"body":null,"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"72bcc6f0bf8a500d454d740ba17848d5cf41206b297805bbc718b61c8b7765e8"}
+    ],
+    "body is a list": [
+      {"v":1,"seq":0,"at":0,"body":[],"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"82823aa0512daaa522006ee827ee7ec23b667ddbacfb174d1ec263e32e667103"}
+    ],
+    "too many levels": [
+      {"v":1,"seq":0,"at":0,"body":{"kind":"deep","data":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"53c196bdd2a6c7d960648c6d03abbe0db1eebbcfaf82f490ca79a795786c6349"}
+    ],
+    "as many levels as allowed": [
+      {"v":1,"seq":0,"at":0,"body":{"kind":"deep","data":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]},"prev":"0000000000000000000000000000000000000000000000000000000000000000","hash":"fb782ea3411fd1f37ec7a853ab4f0d10043f6287083d35f5153095255cd6a498"}
+    ]
+  },
+  "heads": {
+    "first": {"v":1,"size":2,"head":"162fcc5e8896b1981b436cbd01169d707af02e74218f95fbf2fda22f90d68e70","auditor":"28891c0305e3beb3bc201a65369dd1216ddb272ef41c2e98bbeca217b3291d15bbce1c2e497011de878cbb9e914b63ee3475592e4917923c3cc1405520930506","operator":"d5f159132ff79141c56d15153cdc61365c3a3bdb0ea006463a213fb95b1473cac4740fad755c0ef7747a107cc7aec4e66a6ee96a05a0e5226f5cf4554e32bb0a"},
+    "last": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d"},
+    "auditor only": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08"},
+    "roles swapped": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d","operator":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08"},
+    "auditor signature by the operator": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"bf44e56962885a63352e17760572d172afa5b29d9ad4eb8d100f05604b5f6c7386c85e3b387d3cf8e11c16751fa128a68d681a1f2a45a8ab87b27fff2f3de80d","operator":"9518a879c8af179774fbdff93b49bd3e525cee18db2404ed1406c6dc6497f97e29c1a89b81e3ea7953f597bd47531d7d82bb14e56dfa027b343c050c7eec100b"},
+    "operator signature by the auditor": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"0b6eb7f8d1a8602459e9c3877227a82f6b2b85b962c047f9cb7105d98b1afa55eefeac6303231c0f30867b06adc6665bb49510e799576baa25f8f167012e7b09"},
+    "operator signature of another head": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"d5f159132ff79141c56d15153cdc61365c3a3bdb0ea006463a213fb95b1473cac4740fad755c0ef7747a107cc7aec4e66a6ee96a05a0e5226f5cf4554e32bb0a"},
+    "size changed": {"v":1,"size":2,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d"},
+    "size zero": {"v":1,"size":0,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d"},
+    "size as text": {"v":1,"size":"3","head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d"},
+    "unknown version": {"v":2,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d"},
+    "unknown field": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469de8faec796b27d175b2f861aaa00a3d4f9acaf5ac515198be72d3f1e3a90370d","note":"not covered by a signature"},
+    "uppercase signature": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839E729675BA7073FA6470958FE7B4C85C1DBBEEC7ECFE6F7F8B3039A3E469DE8FAEC796B27D175B2F861AAA00A3D4F9ACAF5AC515198BE72D3F1E3A90370D"},
+    "S not reduced": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"90839e729675ba7073fa6470958fe7b4c85c1dbbeec7ecfe6f7f8b3039a3e469cb63a424b115906f31cc7dbd88fa81e9f9acaf5ac515198be72d3f1e3a90371d"},
+    "R outside the prime-order subgroup": {"v":1,"size":3,"head":"fb89d410573233c4289b26685ab3fe9150772610d66828fa399298e7387e0bea","auditor":"d7e807028d2ea202f1d2238697c7738d150bff629acfe2f9e06049f1b5d9432f8d0d5d80134d57f05fcfacb8240f56232364b2d415360c8cd51e0596f82c2d08","operator":"40a4cf5c611d737a2f1c6fcca84d9cabfed80987f186a5a6c57e629bff1af27ffe37eb56f2eab63fa4ed6b45d5950f7ab5b7bd522c6a0ceafd58c3e9d59c4a02"}
+  },
+  "signed": [
+    {"name":"every head holds, the last record is not covered","log":"honest","heads":["first","last"],"covered":3},
+    {"name":"order of heads does not matter","log":"honest","heads":["last","first"],"covered":3},
+    {"name":"log ends at the signed head","log":"honest","records":3,"heads":["last"],"covered":3},
+    {"name":"no head","log":"honest","heads":[],"fault":"unsigned"},
+    {"name":"tail cut below the last signed head","log":"honest","records":2,"heads":["first","last"],"fault":"truncated"},
+    {"name":"every record dropped","log":"honest","records":0,"heads":["last"],"fault":"truncated"},
+    {"name":"log rebuilt with other content","log":"rebuilt","heads":["last"],"fault":"rewritten"},
+    {"name":"rebuilt after the first head only","log":"rebuilt","heads":["first"],"covered":2},
+    {"name":"record edited in place","log":"edited","heads":["last"],"fault":"chain"},
+    {"name":"record with extra field","log":"extra field","heads":["last"],"fault":"chain"},
+    {"name":"record with time as text","log":"time as text","heads":["last"],"fault":"chain"},
+    {"name":"record with body is null","log":"body is null","heads":["last"],"fault":"chain"},
+    {"name":"record with body is a list","log":"body is a list","heads":["last"],"fault":"chain"},
+    {"name":"record with too many levels","log":"too many levels","heads":["last"],"fault":"chain"},
+    {"name":"record nested as deep as allowed","log":"as many levels as allowed","heads":[],"fault":"unsigned"},
+    {"name":"a good head does not excuse a bad one","log":"honest","heads":["last","roles swapped"],"fault":"auditor"},
+    {"name":"auditor only","log":"honest","heads":["auditor only"],"fault":"malformed"},
+    {"name":"roles swapped","log":"honest","heads":["roles swapped"],"fault":"auditor"},
+    {"name":"auditor signature by the operator","log":"honest","heads":["auditor signature by the operator"],"fault":"auditor"},
+    {"name":"operator signature by the auditor","log":"honest","heads":["operator signature by the auditor"],"fault":"operator"},
+    {"name":"operator signature of another head","log":"honest","heads":["operator signature of another head"],"fault":"operator"},
+    {"name":"size changed","log":"honest","heads":["size changed"],"fault":"auditor"},
+    {"name":"size zero","log":"honest","heads":["size zero"],"fault":"malformed"},
+    {"name":"size as text","log":"honest","heads":["size as text"],"fault":"malformed"},
+    {"name":"unknown version","log":"honest","heads":["unknown version"],"fault":"malformed"},
+    {"name":"unknown field","log":"honest","heads":["unknown field"],"fault":"malformed"},
+    {"name":"uppercase signature","log":"honest","heads":["uppercase signature"],"fault":"malformed"},
+    {"name":"S not reduced","log":"honest","heads":["S not reduced"],"fault":"operator"},
+    {"name":"R outside the prime-order subgroup","log":"honest","heads":["R outside the prime-order subgroup"],"fault":"operator"}
+  ]
+}

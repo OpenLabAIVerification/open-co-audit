@@ -1,0 +1,25 @@
+{
+  "v": 1,
+  "serial": 1,
+  "expires": "2030-12-31",
+  "keys": {
+    "auditor": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+    "operator": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c"
+  },
+  "images": {
+    "invented node image": "1111111111111111111111111111111111111111111111111111111111111111"
+  },
+  "weights": {
+    "invented open model": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "firmware": {
+    "invented GPU 1.0.0": "3333333333333333333333333333333333333333333333333333333333333333",
+    "invented NIC 1.0.0": "4444444444444444444444444444444444444444444444444444444444444444"
+  },
+  "terms": {
+    "reimageDays": 14,
+    "exemptPercent": 1,
+    "teardowns": 6,
+    "exportBytesPerDay": 1000000
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "open-co-audit-evidence"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+curve25519-dalek = { version = "5.1", default-features = false }
+ed25519-dalek = "3"
+serde = "1"
+# float_roundtrip: read every number as JavaScript does.
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.11"
