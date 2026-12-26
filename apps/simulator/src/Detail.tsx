@@ -1,5 +1,5 @@
 import {
-  ASSUMPTIONS, caseOdds, covertRacks, dayOf, type Facility, facilityOf, findingsAt, isFree, onSite, other, PARTIES, type Rack, rackOf, reading, siteOf, STRATEGIES, TASKS, type TaskKind, type World,
+  ASSUMPTIONS, barred, caseOdds, covertRacks, dayOf, type Facility, facilityOf, findingsAt, isFree, onSite, other, PARTIES, type Rack, rackOf, reading, siteOf, STRATEGIES, TASKS, type TaskKind, type World,
 } from '@open-co-audit/engine'
 import { canRead, handFor, statusOf } from './rules.ts'
 import { sim } from './store.ts'
@@ -137,7 +137,7 @@ function Plan({ world, facility }: { world: World; facility: Facility }) {
               const score = open ? reading(world, r) : null
               return (
                 <button key={r.id} data-state={r.state} data-mark={mineToSee && r.wanted ? 'run' : undefined}
-                  aria-pressed={sim.ui.rack === r.id} aria-label={`${r.label}${score === null ? '' : `, reading ${score.toFixed(2)}`}${mineToSee && r.wanted ? ', part of your run' : ''}`}
+                  aria-pressed={sim.ui.rack === r.id} aria-label={`${r.label}${score === null ? '' : `, reading ${score.toFixed(2)}`}${r.state === 'exempt' ? ', exempted' : ''}${mineToSee && r.wanted ? ', part of your run' : ''}`}
                   style={score === null ? undefined : { background: heat(score) }}
                   onClick={() => sim.set({ rack: r.id })} />
               )
@@ -156,6 +156,8 @@ const STATE: Record<Rack['state'], string> = {
 function RackCard({ world, facility, rack, inspecting, evading }: { world: World; facility: Facility; rack: Rack; inspecting: boolean; evading: boolean }) {
   const open = canRead(world, facility.id)
   const now = open ? reading(world, rack) : null
+  const usable = evading && !rack.wanted && (rack.state === 'serving' || rack.state === 'exempt')
+  const reason = usable ? barred(world, rack) : null
   return (
     <section className="rack">
       <h3>Rack {rack.label}</h3>
@@ -164,10 +166,11 @@ function RackCard({ world, facility, rack, inspecting, evading }: { world: World
         ? <Trace world={world} rack={rack} now={now} />
         : <p className="hint">Live readings need an auditor on site.</p>)}
       {inspecting && rack.state !== 'exempt' && rack.state !== 'destroyed' && <Orders world={world} facility={facility} kinds={RACK_TASKS} rack={rack} />}
-      {evading && (rack.wanted
-        ? <button className="button" onClick={() => sim.do({ type: 'withdraw', rack: rack.id })}>Withdraw this rack from the run</button>
-        : rack.state === 'serving' && <button className="button primary" onClick={() => sim.do({ type: 'stage', rack: rack.id })}>Place training here (8 h)</button>)}
-      {evading && rack.wanted && <p className="hint">{rack.covert ? 'Training runs here.' : 'Waiting to install.'} Next scheduled wipe in {Math.max(0, dayOf(rack.nextImage - world.tick))} d.</p>}
+      {evading && rack.wanted && <button className="button" onClick={() => sim.do({ type: 'withdraw', rack: rack.id })}>Withdraw this rack from the run</button>}
+      {usable && (reason
+        ? <p className="hint">{reason}</p>
+        : <button className="button primary" onClick={() => sim.do({ type: 'stage', rack: rack.id })}>Place training here (8 h)</button>)}
+      {evading && rack.wanted && <p className="hint">{rack.covert ? 'Training runs here.' : 'Waiting to install.'} {rack.state === 'exempt' ? 'The scheduled wipe leaves this rack alone.' : `Next scheduled wipe in ${Math.max(0, dayOf(rack.nextImage - world.tick))} d.`}</p>}
     </section>
   )
 }

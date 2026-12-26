@@ -102,6 +102,13 @@ export function operatorPolicy(world: World): void {
     }
   }
 
+  if (strategy === 'share') {
+    // No draw from the generator: the auditors must see exactly what an honest operator would show them.
+    const rack = sites.flatMap((f) => f.racks).find((r) => r.state === 'exempt' && !r.wanted)
+    if (rack) stage(world, rack)
+    return
+  }
+
   if (strategy === 'insider') {
     const contact = world.auditors.find((a) => a.turned && !a.removed)
     const post = contact && contact.at !== 'home' && contact.arrives <= world.tick ? contact.at : null
@@ -123,9 +130,12 @@ export function operatorPolicy(world: World): void {
 function stageAt(world: World, site: Facility): void {
   const free = site.racks.filter((r) => checkable(r) && !r.wanted)
   const rack = free[Math.floor(nextRandom(world) * free.length)]
-  if (!rack) return
-  if (!covertRacks(world).some((r) => r.facility === site.id)) {
-    world.truth.push({ at: world.tick, text: `The operator started placing covert racks at ${siteOf(site.id).place}.` })
+  if (rack) stage(world, rack)
+}
+
+function stage(world: World, rack: Rack): void {
+  if (!covertRacks(world).some((r) => r.facility === rack.facility)) {
+    world.truth.push({ at: world.tick, text: `The operator started placing covert racks at ${siteOf(rack.facility).place}.` })
   }
   act(world, world.operator, { type: 'stage', rack: rack.id })
 }

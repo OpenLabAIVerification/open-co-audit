@@ -1,31 +1,43 @@
 import { useEffect, useRef, useState } from 'react'
-import { ASSUMPTIONS, type BatchResult, DATASET, DEFAULT_TERMS, median, STRATEGIES, type StrategyId, TASKS } from '@open-co-audit/engine'
+import {
+  ASSUMPTIONS, type BatchResult, breakingShare, DATASET, DEFAULT_TERMS, median, PARTIES, type Party, type ShareResult, SHARES, STRATEGIES, type StrategyId, SWEEP_RUNS, TASKS,
+} from '@open-co-audit/engine'
 import { TermsForm } from './Briefing.tsx'
 import { Dialog } from './Dialog.tsx'
 
 const IDS = Object.keys(STRATEGIES) as StrategyId[]
 const HIDING = IDS.filter((id) => id !== 'honest')
 const RUNS = 60
+const SEATS: Party[] = ['us', 'cn']
+const TOTAL = RUNS * IDS.length + SWEEP_RUNS * SHARES.length * SEATS.length
 const REPO = 'https://github.com/OpenLabAIVerification/open-co-audit'
 
 /** Batches of scripted exercises: what each strategy does under chosen terms. */
 export function Lab({ close }: { close: () => void }) {
   const [terms, setTerms] = useState(DEFAULT_TERMS)
   const [results, setResults] = useState<BatchResult[]>([])
+  const [sweep, setSweep] = useState<ShareResult[]>([])
   const [busy, setBusy] = useState(false)
   const worker = useRef<Worker | null>(null)
   useEffect(() => () => worker.current?.terminate(), [])
 
-  const run = () => {
+  // Ends a batch still running, so no result ever stands next to terms it was not run with.
+  const clear = () => {
     worker.current?.terminate()
+    setBusy(false)
+    setResults([])
+    setSweep([])
+  }
+  const run = () => {
+    clear()
     const next = new Worker(new URL('./lab.worker.ts', import.meta.url), { type: 'module' })
     worker.current = next
-    setResults([])
     setBusy(true)
     let seen = 0
-    next.onmessage = ({ data }: MessageEvent<BatchResult>) => {
-      setResults((all) => [...all, data])
-      if (++seen === IDS.length) setBusy(false)
+    next.onmessage = ({ data }: MessageEvent<BatchResult | ShareResult>) => {
+      if ('share' in data) setSweep((all) => [...all, data])
+      else setResults((all) => [...all, data])
+      if (++seen === IDS.length + SHARES.length * SEATS.length) setBusy(false)
     }
     next.onerror = () => setBusy(false)
     next.postMessage({ strategies: IDS, terms, runs: RUNS })
@@ -34,9 +46,9 @@ export function Lab({ close }: { close: () => void }) {
   const honest = results.find((r) => r.strategy === 'honest')
   return (
     <Dialog title="Strategy lab" close={close}>
-      <p className="lead">Set the treaty terms, then run {RUNS} exercises per strategy with scripted players on both sides. The result tells you how this model behaves. It does not measure any real facility.</p>
-      <TermsForm terms={terms} set={(t) => { setTerms(t); setResults([]) }} />
-      <button className="button primary" onClick={run} disabled={busy}>{busy ? 'Running' : `Run ${RUNS * IDS.length} exercises`}</button>
+      <p className="lead">Set the treaty terms, then run {RUNS} exercises per strategy with scripted players on both sides, auditors from {PARTIES.us.name} and the operator seated as {PARTIES.cn.name}. The result tells you how this model behaves. It does not measure any real facility.</p>
+      <TermsForm terms={terms} set={(t) => { setTerms(t); clear() }} />
+      <button className="button primary" onClick={run} disabled={busy}>{busy ? 'Running' : `Run ${TOTAL} exercises`}</button>
       <ul className="key"><li><i className="won" />Breach proven</li><li><i className="open" />Unresolved, or treaty ended</li><li><i className="lost" />Covert run finished</li></ul>
       <ul className="bars">
         {HIDING.map((id) => {
@@ -56,9 +68,40 @@ export function Lab({ close }: { close: () => void }) {
         })}
       </ul>
       {honest && <p className="hint">Honest operator: {honest.outcomes['breach-proven']} of {RUNS} wrongly convicted.</p>}
+      <Shares sweep={sweep} />
     </Dialog>
   )
 }
+
+/** The paper argues that a small exempted share does little harm. This looks for the share where that stops being true here. */
+function Shares({ sweep }: { sweep: ShareResult[] }) {
+  return (
+    <>
+      <h3>How small must the exempted share be?</h3>
+      <p>The paper argues that a small share closed to auditors, 1% for example, would not substantially weaken the design in most cases. Here the operator, in either seat, trains only inside that share, at every size from {SHARES[0]}% to {SHARES.at(-1)}%. We say the argument stops holding, in this model, where the run finishes within the {DEFAULT_TERMS.days} days of the exercise. Simulated.</p>
+      <ul className="bars">
+        {SEATS.map((party) => {
+          const results = sweep.filter((r) => r.operator === party)
+          const least = breakingShare(results, party)
+          const day = median(results.find((r) => r.share === least)?.batch.daysToFinish ?? [])
+          return (
+            <li key={party}>
+              <div><b>Operator seated as {PARTIES[party].name}</b><span>Exempted share, in percent</span></div>
+              <div className="track shares" role="img" aria-label={results.map((r) => `${r.share}%: ${outcomeOf(r)}`).join('. ') || 'Not run yet'}>
+                {results.map((r) => <i key={r.share} className={finishes(r) ? 'lost' : 'open'} title={`${r.share}%: ${outcomeOf(r)}`}>{r.share}</i>)}
+              </div>
+              <span className="note">{results.length < SHARES.length ? 'Not run yet' : least === null ? 'No run finishes, at any share' : `Runs finish from ${least}% up, by day ${day} at ${least}%`}</span>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="hint">Auditors cannot look into these racks, so the other terms do not move the line. The size of a covert run does: {ASSUMPTIONS.racksForRun.value} racks for {ASSUMPTIONS.daysForRun.value} days, both judgement. The parties differ because their invented floor plans hold different numbers of racks. Past the line, size alone no longer prevents a run. The paper gives two other reasons, which this model leaves out: the operator would give up private work it needs, and could not use the trained model on audited compute.</p>
+    </>
+  )
+}
+
+const finishes = ({ batch }: ShareResult) => batch.outcomes['run-completed'] > batch.runs / 2
+const outcomeOf = (r: ShareResult) => finishes(r) ? `finished by day ${median(r.batch.daysToFinish)}` : `${Math.round(r.batch.meanProgress * 100)}% done when the exercise closed`
 
 export function Method({ close }: { close: () => void }) {
   return (

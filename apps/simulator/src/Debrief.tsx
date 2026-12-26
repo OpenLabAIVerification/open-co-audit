@@ -25,7 +25,8 @@ export function Debrief({ world }: { world: World }) {
     return t1 === t0 ? p1 : p0 + ((p1 - p0) * (tick - t0)) / (t1 - t0)
   }
   const line = () => curve.map(([t, p]) => `${x(t)},${y(p)}`).join(' ')
-  const top = Math.max(0.1, ...curve.map(([, p]) => p))
+  const peak = Math.max(...curve.map(([, p]) => p))
+  const top = Math.max(0.1, peak)
   const width = 640, height = 150
   const lastDay = Math.max(14, dayOf(world.tick) + 1)
   const x = (tick: number) => (tick / (lastDay * 24)) * width
@@ -52,7 +53,7 @@ export function Debrief({ world }: { world: World }) {
             <line x1="0" x2={width} y1={height} y2={height} />
             <text x="0" y={height + 15}>Day 0</text><text x={width} y={height + 15} textAnchor="end">Day {lastDay}</text>
           </svg>
-          <figcaption>What you could not see: covert progress, peak {(top * 100).toFixed(0)}%. Dots are findings.{places.length > 0 && ` Racks still hidden at ${places.join(' and ')}.`}</figcaption>
+          <figcaption>What you could not see: covert progress, peak {(peak * 100).toFixed(0)}%. Dots are findings.{places.length > 0 && ` Racks still hidden at ${new Intl.ListFormat('en').format(places)}.`}</figcaption>
         </figure>
       )}
       <h3>What happened</h3>

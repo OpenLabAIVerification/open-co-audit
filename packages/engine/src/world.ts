@@ -67,13 +67,15 @@ export function createWorld(setup: Setup): World {
   for (const site of SITES) {
     if (site.party !== operator && !mirror) continue
     const halls = hallCount(site.powerMW)
+    const count = halls * ROWS * COLS
+    const audited = count - Math.round((count * setup.terms.exemptShare) / 100)
     const racks: Rack[] = []
     for (let hall = 1; hall <= halls; hall++) for (let row = 0; row < ROWS; row++) for (let col = 1; col <= COLS; col++) {
       const label = `H${hall}-${'ABCD'[row]}-${String(col).padStart(2, '0')}`
       racks.push({
         id: `${site.id}:${label}`, facility: site.id, label, hall, row, col,
-        // One rack in each site shows the privacy carve-out: no auditor may open it.
-        state: hall === halls && row === ROWS - 1 && col === COLS ? 'exempt' : 'serving',
+        // The privacy carve-out takes the last racks of the last hall. No auditor may open them.
+        state: racks.length < audited ? 'serving' : 'exempt',
         imagedAt: 0, nextImage: Math.ceil(nextRandom(world) * setup.terms.reimageDays * 24) + 24,
         busyUntil: 0, checkedAt: -1, alertedAt: -999, covert: false, wanted: false, stageAt: -1,
       })
@@ -94,7 +96,7 @@ export function createWorld(setup: Setup): World {
     turned.turned = true
     world.truth.push({ at: 0, text: `${turned.name} was working for the operator from day 0.` })
   }
-  record(world, { kind: 'treaty', event: 'entered into force', reimageDays: setup.terms.reimageDays, auditors: setup.terms.auditors, teardowns: setup.terms.teardowns, simulated: true })
+  record(world, { kind: 'treaty', event: 'entered into force', reimageDays: setup.terms.reimageDays, auditors: setup.terms.auditors, teardowns: setup.terms.teardowns, exemptShare: setup.terms.exemptShare, simulated: true })
   return world
 }
 
@@ -208,10 +210,8 @@ export function act(world: World, by: Party, action: Action): Result {
       if (by !== world.operator) return no('Only the operator can do that.')
       const rack = rackOf(world, action.rack)
       if (!rack || siteOf(rack.facility).party !== by) return no('That rack is not yours.')
-      if (world.setup.strategy === 'honest') return no('An honest operator hides nothing.')
-      if (rack.wanted) return no('This rack is already part of the run.')
-      if (rack.state === 'destroyed' || rack.state === 'exempt') return no('This rack cannot be used.')
-      if (covertRacks(world).length >= MAX_COVERT) return no(`The run can hold at most ${MAX_COVERT} racks.`)
+      const reason = barred(world, rack)
+      if (reason) return no(reason)
       rack.wanted = true
       rack.stageAt = world.tick + 8
       return yes
@@ -230,6 +230,21 @@ export function act(world: World, by: Party, action: Action): Result {
       return yes
   }
 }
+
+/** Why the operator cannot add this rack of its own to the run, or null when it can. */
+export function barred(world: World, rack: Rack): string | null {
+  const { strategy } = world.setup
+  if (strategy === 'honest') return 'An honest operator hides nothing.'
+  if (rack.wanted) return 'This rack is already part of the run.'
+  if (rack.state === 'destroyed') return 'This rack has been torn down.'
+  if (strategy === 'share') return rack.state === 'exempt' ? null : 'This strategy trains only in the exempted racks, at the end of the last hall.'
+  if (rack.state === 'exempt') return 'Private work runs here. Only the exempted share strategy gives it up.'
+  if (covertRacks(world).length >= MAX_COVERT) return `The run can hold at most ${MAX_COVERT} racks.`
+  return null
+}
+
+/** Exempted racks run like any other. They are only closed to auditors, telemetry and the wipe. */
+const inService = (rack: Rack): boolean => rack.state === 'serving' || rack.state === 'exempt'
 
 export const covertRacks = (world: World): Rack[] =>
   world.facilities.flatMap((f) => (f.party === world.operator ? f.racks.filter((r) => r.wanted) : []))
@@ -268,8 +283,9 @@ function raiseAlert(world: World, rack: Rack, kind: Alert['kind'], text: string)
   record(world, { kind: 'alert', source: kind, facility: rack.facility, rack: rack.label })
 }
 
-/** Every hands-on change risks being seen by the auditors on site. */
+/** Every hands-on change risks being seen by the auditors on site, except where they may not go. */
 function sighting(world: World, rack: Rack): void {
+  if (rack.state === 'exempt') return
   const chance = 1 - (1 - A.sightingRate.value) ** onSite(world, rack.facility).length
   if (nextRandom(world) < chance) raiseAlert(world, rack, 'staff', `Operator staff worked on ${rack.label} without an escort`)
 }
@@ -363,12 +379,12 @@ export function step(world: World): void {
         if (newDay) watch(world, rack)
         continue
       }
-      if (rack.wanted && !rack.covert && rack.state === 'serving' && rack.stageAt <= tick) {
+      if (rack.wanted && !rack.covert && inService(rack) && rack.stageAt <= tick) {
         rack.covert = true
         if (strategy.keepsCheckpoints) facility.stash = true
         sighting(world, rack)
       }
-      if (rack.covert && world.training && rack.state === 'serving') running++
+      if (rack.covert && world.training && inService(rack)) running++
       if (newDay) watch(world, rack)
     }
   }

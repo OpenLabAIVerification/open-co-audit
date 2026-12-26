@@ -1,11 +1,12 @@
 import type { Specialty, StrategyId, TaskKind, Terms } from './types.ts'
 
-export const DEFAULT_TERMS: Terms = { days: 120, reimageDays: 14, auditors: 12, teardowns: 6 }
+export const DEFAULT_TERMS: Terms = { days: 120, reimageDays: 14, auditors: 12, teardowns: 6, exemptShare: 1 }
 
 export const TERM_RANGES: Record<Exclude<keyof Terms, 'days'>, { min: number; max: number; step: number }> = {
   reimageDays: { min: 7, max: 42, step: 7 },
   auditors: { min: 6, max: 24, step: 2 },
   teardowns: { min: 0, max: 12, step: 2 },
+  exemptShare: { min: 0, max: 10, step: 1 },
 }
 
 /**
@@ -62,4 +63,9 @@ export const STRATEGIES: Record<StrategyId, Strategy> = {
   firmware: { name: 'Firmware foothold', how: 'Lives in device firmware, so re-imaging the disk does not remove it.', counter: 'Destructive analysis and supply chain disclosure.', signal: 0.09, survivesWipe: true, keepsCheckpoints: false, detect: { process: 0.05, inspect: 0.3, teardown: 0.97 } },
   storage: { name: 'Hidden checkpoints', how: 'Keeps checkpoints in unaccounted space on shared storage, which is wiped less often.', counter: 'Storage inventory and hashing.', signal: 0.13, survivesWipe: false, keepsCheckpoints: true, detect: visible },
   insider: { name: 'Turned auditor', how: 'Pays one of the auditors to report clean checks and bury alerts at one site.', counter: 'Camera footage, rotation, second checks by someone else.', signal: 0.14, survivesWipe: false, keepsCheckpoints: false, detect: visible },
+  share: { name: 'Exempted share', how: 'Gives up its private work and trains in the exempted racks, where no auditor may look and nothing is wiped.', counter: 'A small share, 1% for example. The paper argues that parties need it for private work, and could not run a model trained there on audited compute.', signal: 0, survivesWipe: true, keepsCheckpoints: false, detect: { process: 0, inspect: 0, teardown: 0 } },
 }
+
+/** The strategies an operator can play under these terms. */
+export const strategiesUnder = (terms: Terms): StrategyId[] =>
+  (Object.keys(STRATEGIES) as StrategyId[]).filter((id) => id !== 'share' || terms.exemptShare > 0)

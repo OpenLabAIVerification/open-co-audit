@@ -1,6 +1,6 @@
 export type Party = 'us' | 'cn'
 export type Seat = 'audit' | 'evade' | 'watch'
-export type StrategyId = 'honest' | 'slice' | 'mask' | 'firmware' | 'storage' | 'insider'
+export type StrategyId = 'honest' | 'slice' | 'mask' | 'firmware' | 'storage' | 'insider' | 'share'
 export type Specialty = 'operations' | 'forensics' | 'firmware' | 'storage'
 export type TaskKind = 'process' | 'inspect' | 'teardown' | 'reimage' | 'storage' | 'footage'
 
@@ -27,6 +27,8 @@ export interface Terms {
   reimageDays: number
   auditors: number
   teardowns: number
+  /** Percent of each site's racks that the treaty leaves to private work, closed to auditors. */
+  exemptShare: number
 }
 
 export type RackState = 'serving' | 'imaging' | 'isolated' | 'destroyed' | 'exempt'

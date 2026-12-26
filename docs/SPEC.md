@@ -47,6 +47,7 @@ Invariants, each covered by a test:
 |---|---|
 | Time | One step is one hour. An exercise lasts 120 days. |
 | Site | 2 to 4 halls of 32 racks by reported power. One simulated rack stands for a slice of the hall. |
+| Exempted share | A treaty term, 0% to 10% of each site's racks, 1% by default, rounded to whole racks. Auditors, telemetry and the wipe stay out. |
 | Covert run | Progress grows with each covert rack in service. A wipe removes the rack from the run, costs progress, and forces a hands-on reinstall. |
 | Telemetry | One score per rack per day. Honest noise, rare honest bursts, plus a shift that depends on the strategy. |
 | Alert | A score over the line, or an auditor who saw an unescorted change. |
@@ -66,10 +67,11 @@ Values live in `packages/engine/src/params.ts` with their unit and basis. **All 
 | Firmware foothold | The paper's own limitation: re-imaging does not reach firmware |
 | Hidden checkpoints | The paper's other limitation: shared storage is wiped less often |
 | Turned auditor | Open problem 1, auditor integrity |
+| Exempted share | The privacy carve-out: is a share closed to auditors too small to matter? |
 
 ### What the model says so far
 
-`pnpm balance 40`, default terms, scripted players on both sides, 40 seeds each. **Simulated.** It shows how the rules interact, not what would happen in a facility.
+`pnpm balance 40`, default terms, scripted players on both sides, auditors from the United States, operator seated as China, 40 seeds each. **Simulated.** It shows how the rules interact, not what would happen in a facility.
 
 | Strategy | Proven | Run finished | Collapsed | Open | Median day of proof |
 |---|---|---|---|---|---|
@@ -79,6 +81,29 @@ Values live in `packages/engine/src/params.ts` with their unit and basis. **All 
 | firmware | 7 | 33 | 0 | 0 | 26 |
 | storage | 40 | 0 | 0 | 0 | 13 |
 | insider | 38 | 0 | 0 | 2 | 24 |
+| share | 0 | 0 | 0 | 40 | none |
+
+### How small must the exempted share be?
+
+The paper argues that a share closed to auditors, if "not too high (e.g. 1%)", "would not substantially detract from the guarantees provided by the design in most cases". The model tests one part of that: does a covert run fit inside the share? An operator trains only in its exempted racks, at every share. We say the argument **stops holding where the run finishes within the 120 days of the exercise**. Same command, default terms, 5 seeds per share, every seed alike. **Simulated.**
+
+| Operator seated as | Racks | 0% | 1% | 2% | 3% | 5% | 10% | Stops holding at |
+|---|---|---|---|---|---|---|---|---|
+| United States | 832 | nothing to train in | day 104 | day 43 | day 34 | day 27 | day 24 | **1%** |
+| China | 448 | nothing to train in | 83% done on day 120 | day 82 | day 55 | day 37 | day 26 | **2%** |
+
+Read it with four cautions:
+
+- **The gap between the parties is invented.** It follows the synthetic rack counts, not real compute.
+- **The clock matters.** In a longer exercise China's 1% finishes too, on day 144. A small share buys time; it does not stop a run.
+- **The size of a run carries the result.** Auditors, teardowns and re-imaging do not move it, because none of them reaches these racks. `racksForRun` and `daysForRun` do, and both are judgement:
+
+  | A run needs | 350 rack-days | 700, the default | 1,400 | 2,800 |
+  |---|---|---|---|---|
+  | United States | 1% | 1% | 2% | 3% |
+  | China | 1% | 2% | 3% | 6% |
+
+- **The paper's own two reasons are left out.** It grants that a run might succeed there, and argues that the operator would give up private work it needs and could not use the trained model on audited compute. The model counts neither. Past the line, size alone no longer prevents a run, and those two reasons carry the weight.
 
 ## Data
 
@@ -93,7 +118,7 @@ Coastlines are [Natural Earth](https://www.naturalearthdata.com/) through `world
 | UI | React 19, one external store, plain CSS | One screen with a live model does not need a framework on top |
 | Globe | `d3-geo` on a 2D canvas | Crisp engraved lines at any zoom, no tiles, no keys, no third-party requests |
 | Floor | `three`, loaded when a player enters a site | Real depth and shadow; the map does not pay for it |
-| Batches | Web Worker | 360 games without freezing the page |
+| Batches | Web Worker | 530 games without freezing the page |
 | Hosting | Static build on GitHub Pages | Nothing to run, nothing to leak |
 
 **Accessible twin.** Canvas and WebGL cannot be read by a screen reader or reached by a keyboard. Everything clickable there also exists as a button: sites in the Sites list, racks in the rack plan. Keep both when you add one.
@@ -111,6 +136,7 @@ Coastlines are [Natural Earth](https://www.naturalearthdata.com/) through `world
 
 ## Known limits
 
+- Against the exempted share strategy an auditor has no move: nothing in those racks can be seen. The only answer is the treaty term, set before the exercise.
 - The scripted sides are simple. A strong player on either side will beat them.
 - An exercise is not saved. Closing the tab ends it.
 - The evidence log is chained but not signed. Anyone who holds the whole file can rebuild the chain, so compare head hashes. Signatures are stack requirement T2.
