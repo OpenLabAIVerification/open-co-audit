@@ -139,6 +139,7 @@ summary { cursor: pointer; font-weight: 580; padding: 4px 0; }
 .plan [data-state='imaging'] { background: #9fc3ea; }
 .plan [data-state='isolated'] { background: #9a86d6; }
 .plan [data-mark='run'] { border: 2px solid var(--ink); }
+.plan [data-state='exempt'][data-mark='run'] { box-shadow: inset 0 0 0 2px var(--sheet); }
 .trace svg { width: 100%; display: block; }
 .trace .limit { stroke: var(--alert); stroke-dasharray: 3 3; }
 .trace .base { stroke: var(--ink); }
@@ -215,6 +216,7 @@ i.lost { background: var(--alert); }
 .track { height: 24px; display: flex; gap: 2px; background: #dde6de; border-radius: 3px; overflow: hidden; }
 .track i { flex-basis: 0; font-style: normal; font-size: 12px; font-weight: 640; color: #fff; display: grid; place-items: center; }
 .track i.open { color: var(--ink); }
+.shares i { flex-grow: 1; }
 .bars .note { grid-column: 2; font-size: 12.5px; color: var(--ink-2); }
 .progress-chart svg { width: 100%; overflow: visible; }
 .progress-chart polygon { fill: #ecd9ce; }

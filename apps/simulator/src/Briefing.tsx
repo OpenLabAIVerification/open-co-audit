@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  DEFAULT_TERMS, PARTIES, type Party, type Seat, STRATEGIES, type StrategyId, TERM_RANGES, type Terms,
+  DEFAULT_TERMS, PARTIES, type Party, type Seat, STRATEGIES, type StrategyId, strategiesUnder, TERM_RANGES, type Terms,
 } from '@open-co-audit/engine'
 import { sim } from './store.ts'
 
@@ -9,12 +9,11 @@ const SEATS: Record<Seat, { name: string; line: string }> = {
   evade: { name: 'Evade', line: 'Hide a training run in your own sites while the other party\u2019s auditors walk the floor.' },
   watch: { name: 'Observe', line: 'Let scripted auditors and a scripted operator play it out.' },
 }
-const IDS = Object.keys(STRATEGIES) as StrategyId[]
 
 export function TermsForm({ terms, set }: { terms: Terms; set: (terms: Terms) => void }) {
   const row = (key: keyof typeof TERM_RANGES, label: string, unit: string) => (
     <label className="slider">
-      <span>{label}</span><output>{terms[key]} {unit}</output>
+      <span>{label}</span><output>{terms[key]}{unit}</output>
       <input type="range" {...TERM_RANGES[key]} value={terms[key]} onChange={(e) => set({ ...terms, [key]: Number(e.target.value) })} />
     </label>
   )
@@ -22,8 +21,9 @@ export function TermsForm({ terms, set }: { terms: Terms; set: (terms: Terms) =>
     <fieldset className="terms">
       <legend>Treaty terms</legend>
       {row('auditors', 'Auditors per party', '')}
-      {row('reimageDays', 'Re-image each rack every', 'days')}
+      {row('reimageDays', 'Re-image each rack every', ' days')}
       {row('teardowns', 'Destructive teardowns allowed', '')}
+      {row('exemptShare', 'Racks exempt from audit', '%')}
     </fieldset>
   )
 }
@@ -35,10 +35,11 @@ export function Briefing() {
   const [terms, setTerms] = useState(DEFAULT_TERMS)
 
   const evading = seat === 'evade'
+  const options = strategiesUnder(terms).filter((id) => !evading || id !== 'honest')
+  const picked = strategy !== 'unknown' && options.includes(strategy) ? strategy : evading ? 'mask' : 'unknown'
   const begin = () => {
     const seed = crypto.getRandomValues(new Uint32Array(1))[0]!
-    const chosen = strategy === 'unknown' || (evading && strategy === 'honest') ? (evading ? 'mask' : IDS[seed % IDS.length]!) : strategy
-    sim.start({ seed, seat, party, strategy: chosen, terms })
+    sim.start({ seed, seat, party, strategy: picked === 'unknown' ? options[seed % options.length]! : picked, terms })
   }
 
   return (
@@ -70,13 +71,13 @@ export function Briefing() {
         </fieldset>
         <label className="field">
           <span>{evading ? 'How you hide it' : 'What the operator does'}</span>
-          <select value={evading && (strategy === 'unknown' || strategy === 'honest') ? 'mask' : strategy} onChange={(e) => setStrategy(e.target.value as StrategyId)}>
+          <select value={picked} onChange={(e) => setStrategy(e.target.value as StrategyId)}>
             {!evading && <option value="unknown">Unknown to you</option>}
-            {IDS.filter((id) => !evading || id !== 'honest').map((id) => <option key={id} value={id}>{STRATEGIES[id].name}</option>)}
+            {options.map((id) => <option key={id} value={id}>{STRATEGIES[id].name}</option>)}
           </select>
         </label>
       </div>
-      {evading && <p className="hint">{STRATEGIES[strategy === 'unknown' || strategy === 'honest' ? 'mask' : strategy].how}</p>}
+      {evading && picked !== 'unknown' && <p className="hint">{STRATEGIES[picked].how}</p>}
 
       <TermsForm terms={terms} set={setTerms} />
       <button className="button primary big">Begin the exercise</button>

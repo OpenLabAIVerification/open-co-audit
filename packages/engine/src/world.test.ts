@@ -2,7 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { verify } from '@open-co-audit/evidence'
 import {
-  act, covertRacks, createWorld, DEFAULT_TERMS, judge, onSite, reading, runBatch, type Setup, SITES, step, type StrategyId, STRATEGIES, type World,
+  act, breakingShare, covertRacks, createWorld, DEFAULT_TERMS, judge, onSite, reading, runBatch, type Setup, SHARES, SITES, step, type StrategyId, STRATEGIES,
+  strategiesUnder, sweepShare, type World,
 } from './index.ts'
 
 const setup = (over: Partial<Setup> = {}): Setup => ({ seed: 7, seat: 'watch', party: 'us', strategy: 'slice', terms: DEFAULT_TERMS, ...over })
@@ -105,4 +106,45 @@ test('auditors deploy, and reading telemetry does not change the run', () => {
   const before = world.rng
   for (const f of world.facilities) for (const r of f.racks) reading(world, r, 2)
   assert.equal(world.rng, before)
+})
+
+test('the exempted share is a treaty term, counted per site', () => {
+  const closed = (exemptShare: number) => createWorld(setup({ terms: { ...DEFAULT_TERMS, exemptShare } })).facilities
+    .map((f) => [f.racks.filter((r) => r.state === 'exempt').length, f.racks.length] as const)
+  assert.ok(closed(0).every(([exempt]) => exempt === 0))
+  assert.ok(closed(1).every(([exempt]) => exempt === 1))
+  assert.ok(closed(10).every(([exempt, all]) => exempt === Math.round(all / 10)))
+  const treaty = createWorld(setup({ terms: { ...DEFAULT_TERMS, exemptShare: 4 } })).log[0]!
+  assert.match(JSON.stringify(treaty), /"exemptShare":4/)
+})
+
+test('only the exempted share strategy trains in the exempted racks, and only there', () => {
+  for (const [strategy, exempt, open] of [['mask', false, true], ['share', true, false]] as const) {
+    const world = createWorld(setup({ seat: 'evade', party: 'us', strategy }))
+    const { racks } = world.facilities.find((f) => f.id === 'pryor')!
+    assert.equal(act(world, 'us', { type: 'stage', rack: racks.at(-1)!.id }).ok, exempt)
+    assert.equal(act(world, 'us', { type: 'stage', rack: racks[0]!.id }).ok, open)
+  }
+  assert.equal(strategiesUnder({ ...DEFAULT_TERMS, exemptShare: 0 }).includes('share'), false)
+  assert.equal(strategiesUnder(DEFAULT_TERMS).includes('share'), true)
+})
+
+test('training in the exempted share leaves auditors the evidence of an honest operator', () => {
+  const [honest, share] = (['honest', 'share'] as const).map((strategy) => run(createWorld(setup({ strategy })), 24 * 60))
+  assert.equal(share!.log.at(-1)!.hash, honest!.log.at(-1)!.hash)
+  assert.equal(honest!.progress, 0)
+  assert.ok(share!.progress > 0.3)
+})
+
+test('a larger exempted share finishes sooner, from the shares docs/SPEC.md reports', () => {
+  const sweep = [...sweepShare(DEFAULT_TERMS, 1)]
+  assert.equal(breakingShare(sweep, 'us'), 1)
+  assert.equal(breakingShare(sweep, 'cn'), 2)
+  for (const [operator, atTen] of [['us', 24], ['cn', 26]] as const) {
+    const days = sweep.filter((r) => r.operator === operator).map((r) => r.batch.daysToFinish[0] ?? Infinity)
+    assert.equal(days.length, SHARES.length)
+    assert.equal(days[0], Infinity, 'nowhere to train at 0%')
+    assert.equal(days.at(-1), atTen, 'the share is the only cap on the run')
+    assert.deepEqual(days, [...days].sort((a, b) => b - a))
+  }
 })

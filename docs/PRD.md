@@ -53,12 +53,12 @@ Status: **built**, or the issue that will build it. Paper sections are quoted by
 | S6 | Live readings stay on site; only alerts and records leave | Auditor constraints 3 | built |
 | S7 | Footage review can expose an auditor as well as an operator | Auditor constraints 5 | built |
 | S8 | Tamper-evident evidence log, exportable and checkable offline | Security and compliance | built |
-| S9 | Scripted operator with six strategies, one of them honest | Red teaming | built |
+| S9 | Scripted operator with seven strategies, one of them honest | Red teaming | built |
 | S10 | Play the operator against scripted auditors | Red teaming | built |
 | S11 | Batch runs that compare strategies under chosen terms | Red teaming | built |
 | S12 | Every model number visible in the app with its basis | Repository rule 2 | built |
 | S13 | Declared training runs: propose, approve, schedule, monitor | Approved training runs | [#5](https://github.com/OpenLabAIVerification/open-co-audit/issues/5) |
-| S14 | Abuse of the exempted compute share | Privacy of end user data | [#6](https://github.com/OpenLabAIVerification/open-co-audit/issues/6) |
+| S14 | Abuse of the exempted compute share | Privacy of end user data | built |
 | S15 | Plaintext exposure caused by auditors | Privacy of end user data | [#7](https://github.com/OpenLabAIVerification/open-co-audit/issues/7) |
 | S16 | Initial wipe and signed baseline inventory | Wiped at initial deployment | [#4](https://github.com/OpenLabAIVerification/open-co-audit/issues/4) |
 | S17 | More than two parties | Overview | [#12](https://github.com/OpenLabAIVerification/open-co-audit/issues/12) |
