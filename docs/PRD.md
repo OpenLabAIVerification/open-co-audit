@@ -4,7 +4,7 @@ Open Co-Audit experiment: the simulator and the proof-of-concept stack.
 
 - **Proposal**: [PAPER.md](../PAPER.md), by Andrew Dickson. It is the source for every requirement here. Where this document and the paper disagree, the paper wins and this document has a bug.
 - **Experiment**: built and maintained by Abdel ([@AbdelStark](https://github.com/AbdelStark)).
-- **Status**: the simulator plays end to end. The stack is specified in [STACK.md](STACK.md); only its evidence log is built.
+- **Status**: the simulator plays end to end. The stack is specified in [STACK.md](STACK.md); only its evidence log, with signed heads, is built.
 
 ## Problem
 
