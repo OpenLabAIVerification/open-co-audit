@@ -42,7 +42,7 @@ export function Briefing() {
   }
 
   return (
-    <form className="briefing" onSubmit={(e) => { e.preventDefault(); begin() }}>
+    <form className="briefing" aria-label="New exercise" onSubmit={(e) => { e.preventDefault(); begin() }}>
       <h1>Two parties. One stack. Inspectors in both.</h1>
       <p className="lead">
         An agreement to pace frontier AI needs a way to check what runs in the other side’s data centers.

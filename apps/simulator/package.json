@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:interface": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
@@ -22,6 +23,8 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@types/d3-geo": "^3.1.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",

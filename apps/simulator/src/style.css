@@ -44,6 +44,7 @@ a:hover, .link:hover { text-decoration-color: currentColor; }
 .button:disabled { opacity: 0.5; }
 .button.big { padding: 12px 20px; font-size: 16px; justify-self: start; }
 .hint { color: var(--ink-3); font-size: 13px; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
 select { border: 1px solid var(--line); border-radius: 5px; background: var(--raised); padding: 6px 8px; }
 

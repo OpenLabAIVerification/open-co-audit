@@ -8,4 +8,5 @@ React 19, Vite, plain CSS, `d3-geo` for the globe, `three` for the floor. Read `
 - `three` stays inside `Hall.tsx`, which loads on demand. Do not import it anywhere else.
 - `canRead()` in `rules.ts` decides who sees telemetry. Use it wherever a reading appears.
 - Colours for canvas and WebGL are in `theme.ts`, for CSS in `style.css`. Change both together.
+- `e2e/` plays the page on a held clock. A new screen gets a `game.look()` there: a picture and an axe scan.
 - No network requests, no storage, no analytics. The page is static and must stay that way.
