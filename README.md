@@ -37,6 +37,7 @@ Needs Node 24 and pnpm.
 pnpm install
 pnpm dev            # the simulator
 pnpm test           # engine and evidence log
+pnpm test:interface # plays the page in your Chrome
 pnpm balance 40     # scripted games per strategy, as a table
 ```
 
@@ -98,6 +99,7 @@ The simulator lets a person play the evading operator against scripted auditors.
 | 2026-12-22 | Simulator: TypeScript, React, `d3-geo`, `three`, static on GitHub Pages | Anyone can open it, there is nothing to host, and the engine runs in Node, the browser and a worker unchanged |
 | 2026-12-22 | Stack: NixOS images on dm-verity, kernel-enforced policy, Rust agents, vLLM ([reasons](docs/STACK.md#components)) | Starts from what the paper names, and adds as little new code as both parties must review |
 | 2026-12-22 | Site data from Epoch AI, positions at town level | One citable source, and no addresses or interiors |
+| 2026-12-26 | Interface checks: [Playwright](https://playwright.dev/) and [axe](https://github.com/dequelabs/axe-core), in the Chrome already on the CI runner | One tool holds the clock, plays the game, reads the console and takes the pictures; no browser to download |
 
 ## Repository
 

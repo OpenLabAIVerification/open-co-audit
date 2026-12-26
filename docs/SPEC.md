@@ -106,8 +106,9 @@ Coastlines are [Natural Earth](https://www.naturalearthdata.com/) through `world
 |---|---|
 | Types, tests, build | CI on every pull request |
 | Deploy | CI on `main`, to GitHub Pages |
+| Interface | `pnpm test:interface`, in CI, stopped at two minutes: a short game in each seat, a keyboard run, and an axe scan of the briefing, the map, a floor and the debrief. Fails on a console error, a blank globe or floor, or a lost focus |
 | Balance | `pnpm balance` before and after a change to `params.ts` or `policies.ts`; put both tables in the pull request |
-| Visual check | Desktop and 390 px wide, both seats, by a person or an agent that looks at the picture |
+| Visual check | Desktop and 390 px wide, both seats, by a person or an agent that looks at the picture. CI keeps its pictures as `interface-pictures` |
 
 ## Known limits
 

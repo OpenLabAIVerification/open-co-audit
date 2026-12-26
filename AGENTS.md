@@ -31,11 +31,12 @@ Read in this order, and stop when you have what the task needs:
 | `pnpm dev` | run the simulator locally |
 | `pnpm check` | type check everything |
 | `pnpm test` | run all tests, under a second |
+| `pnpm test:interface` | play the page in Chrome: console errors, accessibility, focus, pictures. Needs Google Chrome |
 | `pnpm build` | production build into `apps/simulator/dist` |
 | `pnpm balance 40` | scripted games per strategy, as a table |
 | `pnpm verify-log <file>` | check an exported evidence log |
 
-Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass. If you changed the interface, look at it, on a wide screen and at 390 px.
+Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass. If you changed the interface, `pnpm test:interface` passes too, and you look at it, on a wide screen and at 390 px.
 
 ## Layout
 

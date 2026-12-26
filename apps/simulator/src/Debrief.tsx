@@ -56,7 +56,7 @@ export function Debrief({ world }: { world: World }) {
         </figure>
       )}
       <h3>What happened</h3>
-      <ol className="truth">{truth.map((t, i) => <li key={i}><span>Day {dayOf(t.at)}</span>{t.text}</li>)}</ol>
+      <ol className="truth" aria-label="What happened, day by day" tabIndex={0}>{truth.map((t, i) => <li key={i}><span>Day {dayOf(t.at)}</span>{t.text}</li>)}</ol>
       <div className="row">
         <button className="button primary" onClick={() => sim.start(setup)}>Replay this deal</button>
         <button className="button" onClick={() => sim.leave()}>New exercise</button>

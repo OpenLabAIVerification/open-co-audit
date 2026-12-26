@@ -10,6 +10,7 @@
     "build": "pnpm --filter @open-co-audit/simulator build",
     "check": "tsc -p tsconfig.json",
     "test": "node --test 'packages/*/src/**/*.test.ts'",
+    "test:interface": "pnpm --filter @open-co-audit/simulator test:interface",
     "balance": "node packages/engine/src/balance.ts",
     "verify-log": "node packages/evidence/src/cli.ts"
   },

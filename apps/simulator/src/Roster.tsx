@@ -42,7 +42,7 @@ export function Roster({ world }: { world: World }) {
     sim.say({ text: `${home.length} auditors are on their way.`, tone: 'info' })
   }
   return (
-    <aside className="roster">
+    <aside className="roster" aria-label="Auditors">
       <h2>{PARTIES[lead].name} auditors</h2>
       {mine && home.length > 0 && <button className="button primary" onClick={spread}>Deploy {home.length} across all sites</button>}
       <ul>{people.map((a) => <Row key={a.id} world={world} auditor={a} mine={mine} />)}</ul>

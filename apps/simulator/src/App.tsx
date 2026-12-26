@@ -60,24 +60,25 @@ export function App() {
             <p>Synthetic floor plan</p>
           </div>
         )}
+        {world && !inside && <h1 className="unseen">Map of declared facilities</h1>}
         {inside && <Legend />}
         {world && <News />}
       </main>
 
       {world && (
-        <aside className="side">
+        <aside className="side" aria-label={ui.facility ? siteOf(ui.facility).place : 'Sites'}>
           {ui.facility ? <Detail world={world} id={ui.facility} /> : <Sites world={world} />}
         </aside>
       )}
       {world && (
-        <div className="tabs" role="group" aria-label="Panel">
+        <nav className="tabs" aria-label="Panel">
           {(['auditors', 'sites', 'detail'] as const).map((pane) => (
             <button key={pane} aria-pressed={ui.pane === pane} disabled={pane === 'detail' && !ui.facility}
               onClick={() => sim.set(pane === 'sites' ? { pane, facility: null, rack: null, inside: false } : { pane })}>
               {{ auditors: 'Auditors', sites: 'Sites', detail: ui.facility ? siteOf(ui.facility).place : 'Site' }[pane]}
             </button>
           ))}
-        </div>
+        </nav>
       )}
       {world && <Ribbon world={world} />}
 
