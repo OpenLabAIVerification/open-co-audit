@@ -4,7 +4,7 @@ import { ASSUMPTIONS as A, STRATEGIES, TASKS } from './params.ts'
 import { auditorPolicy, operatorPolicy, standingOrders } from './policies.ts'
 import { nextRandom, normalAt, uniformAt } from './rng.ts'
 import type {
-  Action, Alert, Auditor, Facility, Finding, Outcome, Party, Rack, Result, Seat, Specialty, StrategyId, Task, Terms,
+  Action, Alert, Auditor, Facility, Finding, Move, Outcome, Party, Rack, Result, Seat, Specialty, StrategyId, Task, Terms,
 } from './types.ts'
 
 export const COLS = 8
@@ -38,6 +38,8 @@ export interface World {
   alerts: Alert[]
   findings: Finding[]
   log: Entry[]
+  /** The player's orders. With the setup, they are the whole exercise: see replay.ts. */
+  moves: Move[]
   confidence: number
   teardownsLeft: number
   training: boolean
@@ -59,7 +61,7 @@ export function createWorld(setup: Setup): World {
   const inspector = other(operator)
   const world: World = {
     setup, tick: 0, rng: setup.seed | 0, operator, inspector,
-    facilities: [], auditors: [], alerts: [], findings: [], log: [],
+    facilities: [], auditors: [], alerts: [], findings: [], log: [], moves: [],
     confidence: 80, teardownsLeft: setup.terms.teardowns, training: true, progress: 0,
     history: [0], truth: [], outcome: null, nextId: 1,
   }

@@ -9,7 +9,7 @@
     "dev": "pnpm --filter @open-co-audit/simulator dev",
     "build": "pnpm --filter @open-co-audit/simulator build",
     "check": "tsc -p tsconfig.json",
-    "test": "node --test 'packages/*/src/**/*.test.ts'",
+    "test": "node --test 'packages/*/src/**/*.test.ts' 'apps/*/src/**/*.test.ts'",
     "balance": "node packages/engine/src/balance.ts",
     "verify-log": "node packages/evidence/src/cli.ts"
   },

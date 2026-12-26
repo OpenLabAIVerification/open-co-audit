@@ -1,4 +1,4 @@
-import { act, type Auditor, findingsAt, onSite, PARTIES, type Party, SITES, type World } from '@open-co-audit/engine'
+import { type Auditor, findingsAt, onSite, PARTIES, type Party, SITES, type World } from '@open-co-audit/engine'
 import { statusOf } from './rules.ts'
 import { sim } from './store.ts'
 
@@ -37,7 +37,7 @@ export function Roster({ world }: { world: World }) {
     const load = new Map(sites.map((s) => [s.id, people.filter((a) => a.at === s.id).length]))
     for (const auditor of home) {
       const [to] = [...load].sort((a, b) => a[1] - b[1])[0]!
-      if (act(world, lead, { type: 'assign', auditor: auditor.id, to }).ok) load.set(to, load.get(to)! + 1)
+      if (sim.do({ type: 'assign', auditor: auditor.id, to })) load.set(to, load.get(to)! + 1)
     }
     sim.say({ text: `${home.length} auditors are on their way.`, tone: 'info' })
   }

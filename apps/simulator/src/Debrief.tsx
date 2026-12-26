@@ -13,7 +13,7 @@ function headline(world: World): string {
   }
 }
 
-export function Debrief({ world }: { world: World }) {
+export function Debrief({ world, share }: { world: World; share: () => void }) {
   const { setup, history, truth } = world
   const strategy = STRATEGIES[setup.strategy]
   const side = setup.seat === 'evade' ? 'evade' : 'audit'
@@ -60,6 +60,7 @@ export function Debrief({ world }: { world: World }) {
       <div className="row">
         <button className="button primary" onClick={() => sim.start(setup)}>Replay this deal</button>
         <button className="button" onClick={() => sim.leave()}>New exercise</button>
+        <button className="link" onClick={share}>Save or share</button>
       </div>
       <p className="hint">Simulated. Seed {setup.seed}.</p>
     </Dialog>

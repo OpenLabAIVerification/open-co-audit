@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { type Entry, verify } from '@open-co-audit/evidence'
 import type { World } from '@open-co-audit/engine'
+import { download } from './kept.ts'
 import { describe, weight } from './rules.ts'
 import { Seal } from './seal.tsx'
 import { sim } from './store.ts'
@@ -32,9 +33,7 @@ export function Ribbon({ world }: { world: World }) {
   }
   const save = () => {
     const file = { format: 'open-co-audit/evidence', simulated: true, seed: world.setup.seed, terms: { ...world.setup.terms }, log: forged ?? log }
-    const url = URL.createObjectURL(new Blob([JSON.stringify(file)], { type: 'application/json' }))
-    Object.assign(document.createElement('a'), { href: url, download: `co-audit-evidence-day-${Math.floor(world.tick / 24)}.json` }).click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    download(`co-audit-evidence-day-${Math.floor(world.tick / 24)}.json`, file)
   }
 
   return (
