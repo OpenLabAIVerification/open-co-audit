@@ -24,7 +24,7 @@ flowchart LR
 
 | Package | Knows about | Must not know about |
 |---|---|---|
-| `packages/evidence` | hashing, canonical JSON | the simulation |
+| `packages/evidence` | hashing, canonical JSON, signed heads | the simulation |
 | `packages/engine` | the treaty, sites, auditors, strategies | the browser, clocks, `Math.random` |
 | `apps/simulator` | drawing and input | the rules: it calls `act` and reads the world |
 
@@ -113,4 +113,4 @@ Coastlines are [Natural Earth](https://www.naturalearthdata.com/) through `world
 
 - The scripted sides are simple. A strong player on either side will beat them.
 - An exercise is not saved. Closing the tab ends it.
-- The evidence log is chained but not signed. Anyone who holds the whole file can rebuild the chain, so compare head hashes. Signatures are stack requirement T2.
+- The simulator's evidence log is chained but not signed. Anyone who holds the whole file can rebuild the chain, so compare head hashes. The stack signs heads: [STACK.md](STACK.md#signed-heads).

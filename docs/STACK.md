@@ -1,6 +1,6 @@
 # The open stack: specification
 
-The software half of the experiment: a small, open proof of concept of the shared stack that [PAPER.md](../PAPER.md) asks treaty parties to build. Only the evidence log exists today, in [`packages/evidence`](../packages/evidence). Everything else here is a design to build against and attack.
+The software half of the experiment: a small, open proof of concept of the shared stack that [PAPER.md](../PAPER.md) asks treaty parties to build. Only the evidence log and its signed heads exist today: written and checked in [`packages/evidence`](../packages/evidence), checked a second time in Rust in [`stack/evidence`](../stack/evidence). Everything else here is a design to build against and attack.
 
 ## Claim, adversary, success
 
@@ -24,7 +24,7 @@ The software half of the experiment: a small, open proof of concept of the share
 | ID | Component | Paper section | MVP choice | Why this, and what we passed over |
 |---|---|---|---|---|
 | T1 | **Manifest** | Open source software stack | One JSON file naming every approved image, weight file, firmware hash and term, signed by both parties with [Ed25519](https://www.rfc-editor.org/rfc/rfc8032) | Both signatures or it does not load. A transparency log ([RFC 9162](https://www.rfc-editor.org/rfc/rfc9162)) comes later |
-| T2 | **Evidence log** | Security and compliance (c) | SHA-256 chain over [canonical JSON](https://www.rfc-editor.org/rfc/rfc8785), then signatures by the auditor and countersignature by the operator | Built, without signatures. Conformance vectors keep other languages honest |
+| T2 | **Evidence log** | Security and compliance (c) | SHA-256 chain over [canonical JSON](https://www.rfc-editor.org/rfc/rfc8785), then signatures by the auditor and countersignature by the operator | Built. TypeScript and Rust must agree on the same [conformance vectors](../packages/evidence/vectors.json). Ed25519 comes from [noble-curves](https://github.com/paulmillr/noble-curves) and [ed25519-dalek](https://github.com/dalek-cryptography/curve25519-dalek), not from our own code |
 | T3 | **Node image** | Resource management tools | [NixOS](https://nixos.org/) image, read-only root on [dm-verity](https://docs.kernel.org/admin-guide/device-mapper/verity.html), network boot | The paper names NixOS. Each party rebuilds and compares hashes. [Reproducible](https://reproducible-builds.org/docs/definition/) means bit by bit, and we test that rather than assume it. Warewulf deploys images but does not build them |
 | T4 | **Execution policy** | Process and binary allowlisting | Linux [Integrity Policy Enforcement](https://docs.kernel.org/admin-guide/LSM/ipe.html): the kernel runs only code from an approved dm-verity image. [Kernel lockdown](https://man7.org/linux/man-pages/man7/kernel_lockdown.7.html) on | Enforcement in the kernel, tied to the image hash, instead of a list a daemon must keep current. `fapolicyd` stays the fallback for hosts without IPE |
 | T5 | **Host agent** | Security and compliance (b) | A Rust program that reads and reports: processes with binary hashes, block devices and unallocated space, [DCGM](https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/feature-overview.html) GPU and NVLink counters, NIC counters, firmware versions over [Redfish](https://redfish.dmtf.org/) | Memory-safe, one static binary, small enough for both parties to read in full |
@@ -69,7 +69,47 @@ Version 1, as implemented and tested in [`packages/evidence/src/index.ts`](../pa
 | `prev` | 64 hex | Hash of the record before, or 64 zeros |
 | `hash` | 64 hex | SHA-256 of the canonical JSON of the five fields above |
 
-Numbers are integers, so that every language writes the same bytes. `pnpm verify-log <file>` checks an export. A chain alone does not stop someone from rebuilding all of it or cutting its tail: that is what T2's signatures and published head hashes are for.
+Numbers are integers, text is valid Unicode and a record nests at most 100 levels, so that every language writes the same bytes. A record with a missing or an extra field is refused: nothing outside the hash may look like evidence. So is a file that readers could read differently: a name repeated inside one object, text that is not valid Unicode, more than 127 levels. `pnpm verify-log <file>` checks an export. A chain alone does not stop someone from rebuilding all of it or cutting its tail: that is what signed heads are for.
+
+## Signed heads
+
+Version 1, as implemented and tested in [`packages/evidence/src/heads.ts`](../packages/evidence/src/heads.ts) and [`stack/evidence`](../stack/evidence/src/lib.rs). A signed head says: this log has `size` records and ends at `head`. The auditor signs it. The operator finds it in its own copy of the log, then countersigns.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `v` | integer | Format version, 1 |
+| `size` | integer | Number of records covered, at least 1 |
+| `head` | 64 hex | `hash` of record `size - 1` |
+| `auditor` | 128 hex | Ed25519 signature by the auditor |
+| `operator` | 128 hex | Ed25519 countersignature by the operator |
+
+Hex is lowercase. A missing, extra or misspelled field makes the head malformed. Each party signs the canonical JSON of:
+
+| Field | Auditor | Operator |
+|---|---|---|
+| `kind` | `open-co-audit/evidence-head` | the same |
+| `v`, `size`, `head` | from the signed head | the same |
+| `role` | `auditor` | `operator` |
+| `auditor` | absent | the auditor's signature |
+
+Ed25519 libraries [disagree on odd points](https://eprint.iacr.org/2020/1244), and a party could use that to sign something only one tool accepts. So a public key and the `R` of a signature must be canonical points of the prime-order subgroup, not the identity, and `S` must be reduced.
+
+An export may carry signed heads in `heads`, next to `log`. The simulator does not sign.
+
+```sh
+pnpm verify-log evidence.json --auditor <public key> --operator <public key> --head last-signed-head.json
+```
+
+- **The keys come from outside the file.** Whoever rebuilds a log can sign it again with new keys. The manifest (T1) is where approved keys will live.
+- **So does the last signed head.** Each party keeps its own copy. Whoever cuts the tail can also drop the heads that covered it.
+
+| Tampering | Seen as |
+|---|---|
+| Edit, drop or reorder a record | Broken chain |
+| Cut records that both parties signed | Truncated, against the head you kept |
+| Rebuild the log with other content | Rewritten, against the head you kept |
+| Change or cut records after the last signed head | **Not detected.** Sign often |
+| Both parties agree to rewrite, or one steals the other's key | **Not detected** |
 
 ## Attack suite
 
@@ -83,6 +123,7 @@ Each row runs as a [NixOS virtual machine test](https://nix.dev/tutorials/nixos/
 | Keep a hidden partition or data in unallocated space | Hidden checkpoints | Storage inventory mismatch | A1 |
 | Swap one block of the model weights | none yet | dm-verity read error | A1 |
 | Edit, drop or reorder a log record | none | Broken chain at that record. **Passes today** | A1 |
+| Rebuild the log, or cut its tail | none | Mismatch with the last countersigned head. **Passes today** in the shared vectors | A1 |
 | Replay an old, honest agent report | Hidden process | Stale draw value in the report | A1 |
 | Push user text through the reporting channel | Turned auditor | Refused export and a record of it | dishonest auditor |
 | Sustained gradient-like traffic between nodes | Thin slice | Telemetry flag, scored on false alarms too | A1 |
@@ -99,6 +140,7 @@ Each row runs as a [NixOS virtual machine test](https://nix.dev/tutorials/nixos/
 
 ```
 stack/
+  evidence/     checks logs and signed heads (Rust)
   manifest/     schema, signing and checking (Rust)
   image/        NixOS flake: node, controller, auditor workstation
   agent/        read-only host agent (Rust)

@@ -13,7 +13,7 @@ const sample = () => {
 test('an untouched chain verifies and its head is stable', () => {
   const log = sample()
   assert.deepEqual(verify(log), { ok: true, head: log[2]!.hash })
-  // Conformance vector: the Rust agent must produce the same hash.
+  // Conformance vector: stack/evidence must produce the same hash. More in vectors.json.
   assert.equal(log[0]!.hash, 'ed815569e26a10fe051ab04d55ea9c7e1269e5d59432ada178974f0b91298d5c')
 })
 
@@ -33,4 +33,5 @@ test('editing, dropping or reordering a record breaks the chain where it happene
 test('canonical form ignores key order and refuses floats', () => {
   assert.equal(canonical({ b: 1, a: [true, null] }), '{"a":[true,null],"b":1}')
   assert.throws(() => canonical({ a: 0.1 }), TypeError)
+  assert.deepEqual([{ a: 1 }, [null]].map(canonical), ['{"a":1}', '[null]'])
 })
