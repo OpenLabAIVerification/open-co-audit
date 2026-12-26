@@ -35,6 +35,7 @@ Read in this order, and stop when you have what the task needs:
 | `pnpm build` | production build into `apps/simulator/dist` |
 | `pnpm balance 40` | scripted games per strategy, as a table |
 | `pnpm verify-log <file>` | check an exported evidence log, and its signatures with `--auditor`, `--operator` and `--head` |
+| `pnpm manifest sign\|check\|diff` | sign, check and compare [manifests](docs/STACK.md#manifest). Needs Rust 1.85 or newer |
 
 Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass, and `pnpm test:stack` if you changed `stack/` or `packages/evidence`. If you changed the interface, look at it, on a wide screen and at 390 px.
 
@@ -48,6 +49,7 @@ Before a pull request: `pnpm check`, `pnpm test` and `pnpm build` pass, and `pnp
 | `packages/engine` | the deterministic model |
 | `apps/simulator` | the web app |
 | `stack/evidence` | the same checks in Rust, against the same `vectors.json` |
+| `stack/manifest` | what both parties approved: format, `sign`, `check`, `diff` |
 | `red-team/` | attack scenarios |
 | `.github/workflows/ci.yml` | checks, and deploy from `main` |
 

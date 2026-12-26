@@ -87,7 +87,7 @@ impl<'de> Visitor<'de> for UniqueVisitor {
 }
 
 /// An integer that JavaScript holds exactly, however it is spelled: `1`, `1.0` and `1e0` are the same number.
-fn integer(value: &Value) -> Option<i64> {
+pub fn integer(value: &Value) -> Option<i64> {
     let number = value.as_i64().or_else(|| {
         value
             .as_f64()
@@ -127,12 +127,12 @@ fn canonical_within(value: &Value, levels: usize) -> Option<String> {
     })
 }
 
-fn hex(bytes: &[u8]) -> String {
+pub fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 /// Lowercase hex of exactly `N` bytes.
-fn unhex<const N: usize>(text: &str) -> Option<[u8; N]> {
+pub fn unhex<const N: usize>(text: &str) -> Option<[u8; N]> {
     let digits = text.as_bytes();
     if digits.len() != 2 * N
         || !digits
@@ -193,6 +193,14 @@ impl Keys {
             operator: key(operator)?,
         })
     }
+
+    pub fn auditor(&self) -> &VerifyingKey {
+        &self.auditor
+    }
+
+    pub fn operator(&self) -> &VerifyingKey {
+        &self.operator
+    }
 }
 
 /// Reads a signed head: exactly five fields, each in the one accepted form. Gives its size and hash.
@@ -209,7 +217,7 @@ fn read_head(head: &Value) -> Option<(usize, &str, &str, &str)> {
 
 /// `verify_strict` recomputes R without the cofactor. With a sound key, that leaves no room for an R outside the
 /// prime-order subgroup.
-fn signed_by(key: &VerifyingKey, statement: &Value, signature: &str) -> bool {
+pub fn signed_by(key: &VerifyingKey, statement: &Value, signature: &str) -> bool {
     let (Some(message), Some(bytes)) = (canonical(statement), unhex::<64>(signature)) else {
         return false;
     };

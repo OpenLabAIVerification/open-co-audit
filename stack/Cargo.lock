@@ -146,6 +146,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "open-co-audit-manifest"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "open-co-audit-evidence",
+ "serde_json",
+]
+
+[[package]]
 name = "proc-macro2"
 version = "1.0.109"
 source = "registry+https://github.com/rust-lang/crates.io-index"

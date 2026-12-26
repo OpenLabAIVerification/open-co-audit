@@ -12,7 +12,8 @@
     "test": "node --test 'packages/*/src/**/*.test.ts'",
     "test:stack": "cargo test --locked --manifest-path stack/Cargo.toml",
     "balance": "node packages/engine/src/balance.ts",
-    "verify-log": "node packages/evidence/src/cli.ts"
+    "verify-log": "node packages/evidence/src/cli.ts",
+    "manifest": "cargo run --quiet --locked --manifest-path stack/Cargo.toml --package open-co-audit-manifest --"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

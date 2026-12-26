@@ -24,7 +24,7 @@ Open Co-Audit trades model weight privacy and some end-user inference privacy fo
 |---|---|
 | Proposal | Published, open for critique |
 | Simulator | Playable. Inspect, evade or observe across twelve real sites. Outcomes are **simulated** and rest on [stated assumptions](packages/engine/src/params.ts), none of them measured |
-| Stack | [Specified](docs/STACK.md). Only the [evidence log](packages/evidence) and its signatures are built |
+| Stack | [Specified](docs/STACK.md). Only the [evidence log](packages/evidence), its signatures and the [manifest](stack/manifest) are built |
 | Red team | No human or agent result yet |
 
 Work is tracked in two epics: [the simulator](https://github.com/OpenLabAIVerification/open-co-audit/issues/2) and [the open stack](https://github.com/OpenLabAIVerification/open-co-audit/issues/3).

@@ -1,0 +1,16 @@
+[package]
+name = "open-co-audit-manifest"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+publish = false
+
+[[bin]]
+name = "manifest"
+path = "src/main.rs"
+
+[dependencies]
+ed25519-dalek = "3"
+open-co-audit-evidence = { path = "../evidence" }
+serde_json = "1"
