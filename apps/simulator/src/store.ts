@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import {
-  act, type Action, createWorld, type Party, type Setup, siteOf, step, type World,
+  type Action, createWorld, dayOf, type Deal, type Exercise, order, type Party, playerOf, readLink, replay, saveExercise, type Setup, siteOf, step, type World,
 } from '@open-co-audit/engine'
+import { keep } from './kept.ts'
 
 export const SPEEDS = [1, 4, 12] as const
 const TICKS_PER_SECOND = 4
@@ -19,6 +20,8 @@ export interface Ui {
 
 const blankUi: Ui = { facility: null, rack: null, inside: false, pane: 'sites', altered: null, debrief: false }
 
+export const UNREADABLE = 'This link holds no deal that this version can open.'
+
 export interface Notice { text: string; tone: 'info' | 'alert' | 'finding' | 'error'; facility?: string; rack?: string | null }
 
 class Sim {
@@ -29,6 +32,10 @@ class Sim {
   fraction = 0
   ui: Ui = blankUi
   notice: Notice | null = null
+  /** The deal a link brought, until the player starts something. `unreadable` when the link holds none. */
+  offer: Deal | 'unreadable' | null = null
+  /** Whether the browser lets the page keep the exercise. */
+  keeps = true
   private version = 0
   private listeners = new Set<() => void>()
   private frame = 0
@@ -47,10 +54,7 @@ class Sim {
 
   get time() { return (this.world?.tick ?? 0) + this.fraction }
   /** The side the player gives orders for. Nobody in `watch`. */
-  get me(): Party | null {
-    const setup = this.world?.setup
-    return !setup || setup.seat === 'watch' ? null : setup.party
-  }
+  get me(): Party | null { return this.world && playerOf(this.world.setup) }
 
   start(setup: Setup) {
     this.world = createWorld(setup)
@@ -64,15 +68,58 @@ class Sim {
       }[setup.seat],
     }
     this.fraction = 0
+    this.closeOffer()
+    this.keep(true)
     this.setSpeed(1)
   }
 
-  leave() {
+  /** Goes on with a saved exercise, paused. Throws, in words for the player, if it does not replay. */
+  resume(exercise: Exercise) {
+    const world = replay(exercise)
+    this.world = world
+    this.ui = { ...blankUi, debrief: world.outcome !== null }
+    this.notice = world.outcome ? null : { tone: 'info', text: `Day ${dayOf(world.tick)}, as you left it. The clock is paused.` }
+    this.fraction = 0
+    this.closeOffer()
+    this.keep(true)
+    this.setSpeed(0)
+  }
+
+  /** Reads the deal in the page's address. */
+  readAddress = () => {
+    const text = location.hash.slice(1)
+    if (!text) return
+    const deal = readLink(text)
+    if (this.world && !(deal && this.leave())) {
+      this.closeOffer()
+      if (!deal) this.say({ text: UNREADABLE, tone: 'error' })
+      return
+    }
+    this.offer = deal ?? 'unreadable'
+    this.emit()
+  }
+
+  /** The offer is taken or passed over, so a reload must not bring it back. */
+  private closeOffer() {
+    this.offer = null
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  }
+
+  /** Keeps the exercise in this browser. Orders, pauses and leaving the page call it; the hours between replay by themselves. */
+  keep(anew = false) {
+    if (this.world) this.keeps = keep(saveExercise(this.world), anew)
+  }
+
+  /** Back to the start page. Asks first when that would lose an unfinished exercise, and returns false if the player stays. */
+  leave(): boolean {
+    this.keep()
+    if (this.world && !this.keeps && !this.world.outcome && !confirm('Leave this exercise? This browser does not keep it.')) return false
     this.setSpeed(0)
     this.world = null
     this.ui = blankUi
     this.notice = null
     this.emit()
+    return true
   }
 
   set(ui: Partial<Ui>) {
@@ -83,6 +130,7 @@ class Sim {
   setSpeed(speed: number) {
     if (speed) this.lastSpeed = speed
     this.speed = this.world?.outcome ? 0 : speed
+    this.keep()
     cancelAnimationFrame(this.frame)
     if (this.speed) {
       this.then = performance.now()
@@ -100,9 +148,10 @@ class Sim {
 
   do(action: Action): boolean {
     if (!this.world || !this.me) return false
-    const result = act(this.world, this.me, action)
+    const result = order(this.world, action)
     if (!result.ok) this.say({ text: result.reason, tone: 'error' })
     if (this.world.outcome) this.finish()
+    else if (result.ok) this.keep()
     this.emit()
     return result.ok
   }

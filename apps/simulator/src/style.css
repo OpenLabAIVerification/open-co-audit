@@ -189,6 +189,10 @@ legend, .field > span { font-weight: 620; padding: 0; margin-bottom: 8px; displa
 .slider output { text-align: right; font-weight: 620; white-space: nowrap; }
 .slider input { width: 100%; }
 .fine { font-size: 12.5px; color: var(--ink-3); max-width: 70ch; }
+.waiting { display: grid; gap: 10px; justify-items: start; padding: 14px 16px; border: 1px solid var(--ink); border-radius: 6px; background: var(--raised); }
+.waiting p { color: var(--ink-2); font-size: 13.5px; }
+.wrong { color: var(--alert); font-weight: 580; }
+.briefing > .link { justify-self: start; }
 
 /* Dialogs */
 dialog { width: min(780px, calc(100vw - 28px)); max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--ink); border-radius: 10px; background: var(--sheet); color: var(--ink); box-shadow: 0 24px 70px rgb(18 38 31 / 0.3); }
@@ -199,6 +203,8 @@ dialog::backdrop { background: rgb(18 38 31 / 0.42); }
 .sheet h3 { font-size: 15px; margin-top: 10px; }
 .sheet > p { max-width: 72ch; }
 .sheet > .button { justify-self: start; }
+.copy { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.copy input { flex: 1 1 260px; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 5px; background: var(--raised); }
 table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th { text-align: left; font-weight: 620; }
 th, td { padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -236,14 +242,14 @@ i.lost { background: var(--alert); }
 @media (max-width: 1080px) {
   .shell[data-stage='play'] { grid-template-columns: 250px minmax(0, 1fr) 310px; }
   .meters { gap: 16px; }
-  .bar .meters > div:nth-last-child(-n + 2):not(.low) { display: none; }
+  .bar .meters > div:nth-last-child(-n + 2):not(.low), .shell[data-stage='play'] .bar nav a { display: none; }
 }
 @media (max-width: 820px) {
   body { overflow: auto; }
   .shell[data-stage='briefing'] { height: auto; min-height: 100dvh; grid-template: 'bar' 54px 'stage' 44vh 'left' auto / minmax(0, 1fr); }
   .shell[data-stage='play'] { grid-template: 'bar' auto 'stage' minmax(0, 1.05fr) 'tabs' 44px 'left' minmax(0, 1fr) 'ribbon' 62px / minmax(0, 1fr); }
   .bar { padding: 8px 14px; flex-wrap: wrap; gap: 8px 14px; min-width: 0; }
-  .shell[data-stage='play'] .bar nav a, .day progress { display: none; }
+  .day progress { display: none; }
   .bar nav { gap: 12px; font-size: 13px; }
   .day { min-width: 0; }
   .bar .meters { flex: 1; }

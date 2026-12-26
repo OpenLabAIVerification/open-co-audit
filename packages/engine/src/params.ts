@@ -1,5 +1,11 @@
 import type { Specialty, StrategyId, TaskKind, Terms } from './types.ts'
 
+/**
+ * Raise it with every change to the rules or the numbers. Saved exercises carry it, and one from another model is refused:
+ * its orders would lead elsewhere. A test in replay.test.ts fails when the model changed and this did not.
+ */
+export const MODEL = 1
+
 export const DEFAULT_TERMS: Terms = { days: 120, reimageDays: 14, auditors: 12, teardowns: 6 }
 
 export const TERM_RANGES: Record<Exclude<keyof Terms, 'days'>, { min: number; max: number; step: number }> = {

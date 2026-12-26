@@ -9,13 +9,14 @@ import { Pause, Play } from './icons.tsx'
 import { Ribbon } from './Ribbon.tsx'
 import { Roster, Sites } from './Roster.tsx'
 import { Mark } from './seal.tsx'
+import { Share } from './Share.tsx'
 import { SPEEDS, sim, useSim } from './store.ts'
 
 const Hall = lazy(() => import('./Hall.tsx'))
 
 export function App() {
   const { world, ui } = useSim()
-  const [dialog, setDialog] = useState<'lab' | 'method' | null>(null)
+  const [dialog, setDialog] = useState<'lab' | 'method' | 'share' | null>(null)
 
   useEffect(() => {
     const key = (event: KeyboardEvent) => {
@@ -31,16 +32,29 @@ export function App() {
     return () => removeEventListener('keydown', key)
   }, [])
 
+  useEffect(() => {
+    // The last event a page can count on, on a phone too.
+    const hidden = () => { if (document.visibilityState === 'hidden') sim.keep() }
+    sim.readAddress()
+    addEventListener('hashchange', sim.readAddress)
+    document.addEventListener('visibilitychange', hidden)
+    return () => {
+      removeEventListener('hashchange', sim.readAddress)
+      document.removeEventListener('visibilitychange', hidden)
+    }
+  }, [])
+
   const inside = world && ui.inside && ui.facility
   return (
     <div className="shell" data-pane={ui.pane} data-stage={world ? 'play' : 'briefing'}>
       <header className="bar">
-        <button className="brand" onClick={() => world && confirm('Leave this exercise? It is not saved.') && sim.leave()} aria-label="Open Co-Audit, back to the start">
+        <button className="brand" onClick={() => world && sim.leave()} aria-label="Open Co-Audit, back to the start">
           <Mark size={24} /><span>Open Co-Audit</span>
         </button>
         {world && <Clock world={world} />}
         {world && <Meters world={world} />}
         <nav>
+          {world && <button className="link" onClick={() => setDialog('share')}>Save</button>}
           <button className="link" onClick={() => setDialog('lab')}>Strategy lab</button>
           <button className="link" onClick={() => setDialog('method')}>Method</button>
           <a className="link" href="https://github.com/OpenLabAIVerification/open-co-audit">Source</a>
@@ -83,7 +97,8 @@ export function App() {
 
       {dialog === 'lab' && <Lab close={() => setDialog(null)} />}
       {dialog === 'method' && <Method close={() => setDialog(null)} />}
-      {world?.outcome && ui.debrief && <Debrief world={world} />}
+      {world?.outcome && ui.debrief && <Debrief world={world} share={() => setDialog('share')} />}
+      {dialog === 'share' && world && <Share world={world} close={() => setDialog(null)} />}
     </div>
   )
 }

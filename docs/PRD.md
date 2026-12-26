@@ -63,6 +63,7 @@ Status: **built**, or the issue that will build it. Paper sections are quoted by
 | S16 | Initial wipe and signed baseline inventory | Wiped at initial deployment | [#4](https://github.com/OpenLabAIVerification/open-co-audit/issues/4) |
 | S17 | More than two parties | Overview | [#12](https://github.com/OpenLabAIVerification/open-co-audit/issues/12) |
 | S18 | Agents, not scripts, in either seat | Red teaming | [#9](https://github.com/OpenLabAIVerification/open-co-audit/issues/9) |
+| S19 | Save, share and replay an exercise | Red teaming | built |
 | T1 to T9 | The stack | Software stack and compliance tooling | [STACK.md](STACK.md) |
 
 ## Not goals

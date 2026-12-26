@@ -1,5 +1,6 @@
 export * from './batch.ts'
 export * from './facilities.ts'
 export * from './params.ts'
+export * from './replay.ts'
 export * from './types.ts'
 export * from './world.ts'

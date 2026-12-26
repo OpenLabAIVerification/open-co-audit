@@ -120,4 +120,10 @@ export type Action =
   | { type: 'withdraw'; rack: string }
   | { type: 'training'; on: boolean }
 
+/** An order the player gave, and the hour it was given. */
+export interface Move {
+  at: number
+  action: Action
+}
+
 export type Result = { ok: true } | { ok: false; reason: string }

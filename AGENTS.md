@@ -9,7 +9,7 @@ Open Co-Audit: a verification design for workload classification under an intern
 Read in this order, and stop when you have what the task needs:
 
 1. `PAPER.md`: the proposal. The source of every requirement.
-2. `docs/PRD.md`: what we build, for whom, and requirement IDs (S1 to S18, T1 to T9).
+2. `docs/PRD.md`: what we build, for whom, and requirement IDs (S1 to S19, T1 to T9).
 3. `docs/SPEC.md` for the simulator, `docs/STACK.md` for the stack, `docs/DESIGN.md` before you touch the interface.
 4. The `AGENTS.md` of the package you change.
 

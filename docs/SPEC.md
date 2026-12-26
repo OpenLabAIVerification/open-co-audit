@@ -36,10 +36,25 @@ Packages are TypeScript source. Node 24 runs them directly, Vite bundles them, a
 
 Invariants, each covered by a test:
 
-1. **Replay.** The same setup and actions give the same evidence head hash. All chance comes from one generator stored in the world.
+1. **Replay.** The same setup and actions give the same evidence head hash. All chance comes from one generator stored in the world. `order(world, action)` calls `act` for the player's seat and records the order with its hour, so a finished exercise can be replayed from its file.
 2. **Looking is free.** `reading()` draws from a stateless hash of seed, rack and day. Rendering never changes a run.
 3. **The log holds only what auditors could observe.** Ground truth lives in fields marked as such in `types.ts` and reaches the player only in the debrief.
 4. **A refused action changes nothing** and says why in a sentence fit for the player.
+
+### Saved exercises
+
+`saveExercise(world)` returns what a replay needs, and `replay(exercise)` plays it again. A person's game and an agent's are the same file:
+
+| Field | Holds |
+|---|---|
+| `deal` | Seed, seat, party, terms. The strategy only when the seed did not deal it, or when the player hides the run |
+| `moves` | The player's orders, each with the hour it was given. Scripted sides are not listed: they replay by themselves |
+| `model` | The rules and numbers it was played under: `MODEL` in `params.ts` |
+| `reached` | Hour, outcome, evidence head, and a hash over the deal, the orders, the generator, covert progress and confidence |
+
+A file from another model, or a replay that does not end where `reached` says, is refused. The hash is there because the evidence log does not show covert progress, and the file should not either. It is no secret: the seed deals the strategy, so anyone who runs the engine can work it out.
+
+`writeLink(setup)` writes the deal alone, for the part of an address after `#`, which a browser does not send to the server.
 
 ### Model
 
@@ -93,6 +108,7 @@ Coastlines are [Natural Earth](https://www.naturalearthdata.com/) through `world
 | UI | React 19, one external store, plain CSS | One screen with a live model does not need a framework on top |
 | Globe | `d3-geo` on a 2D canvas | Crisp engraved lines at any zoom, no tiles, no keys, no third-party requests |
 | Floor | `three`, loaded when a player enters a site | Real depth and shadow; the map does not pay for it |
+| Saving | One exercise in `localStorage`, a file, a link | Closing the tab loses nothing, and nothing leaves the device unless the player sends it |
 | Batches | Web Worker | 360 games without freezing the page |
 | Hosting | Static build on GitHub Pages | Nothing to run, nothing to leak |
 
@@ -112,5 +128,6 @@ Coastlines are [Natural Earth](https://www.naturalearthdata.com/) through `world
 ## Known limits
 
 - The scripted sides are simple. A strong player on either side will beat them.
-- An exercise is not saved. Closing the tab ends it.
+- The browser keeps one exercise. Starting another replaces it, after asking if it is unfinished. With two tabs open, the last one to change its game wins.
+- A saved exercise replays only on the model that made it. After a change to the rules or numbers it is refused, and there is no migration.
 - The evidence log is chained but not signed. Anyone who holds the whole file can rebuild the chain, so compare head hashes. Signatures are stack requirement T2.
